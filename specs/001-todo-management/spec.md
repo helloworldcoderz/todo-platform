@@ -148,7 +148,6 @@ and verify that the deleted todo is unavailable.
 ## Assumptions
 
 - A fixed development user represents the current user because authentication is deferred.
-- Sorting text fields uses the platform's standard case behavior; the default created-time
-  ordering is newest first.
+- Title sorting is case-insensitive; the default created-time ordering is newest first.
 - The feature is limited to todo-api and excludes authentication, GUI, deployment, and every
   other planned service.

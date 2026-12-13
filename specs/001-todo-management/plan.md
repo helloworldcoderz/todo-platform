@@ -55,8 +55,6 @@ specs/001-todo-management/
 ├── research.md
 ├── data-model.md
 ├── quickstart.md
-├── contracts/
-│   └── openapi.yaml
 └── tasks.md
 ```
 

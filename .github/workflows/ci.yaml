@@ -1,0 +1,36 @@
+name: todo-api-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: todo_test
+          POSTGRES_USER: todo
+          POSTGRES_PASSWORD: todo
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --project services/todo-api --dev
+      - name: Ruff
+        run: uv run --project services/todo-api ruff check services/todo-api
+      - name: Mypy
+        run: uv run --project services/todo-api mypy services/todo-api/src
+      - name: Tests
+        run: uv run --project services/todo-api pytest services/todo-api/tests
+      - name: OpenAPI drift
+        run: uv run --project services/todo-api pytest services/todo-api/tests/test_openapi_drift.py
+      - name: Empty database migrations
+        run: uv run --project services/todo-api pytest services/todo-api/tests/test_migrations.py
