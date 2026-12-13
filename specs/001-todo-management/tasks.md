@@ -66,16 +66,16 @@
 
 ### Tests for User Story 2
 
-- [ ] T029 [P] [US2] Add list query and validation unit tests in services/todo-api/tests/unit/test_todo_list.py
-- [ ] T030 [P] [US2] Add combined list API tests in services/todo-api/tests/api/test_todo_list.py
-- [ ] T031 [P] [US2] Add owner-scoped list integration tests in services/todo-api/tests/integration/test_todo_list_owner_scope.py
+- [X] T029 [P] [US2] Add list query and validation unit tests in services/todo-api/tests/unit/test_todo_list.py
+- [X] T030 [P] [US2] Add combined list API tests in services/todo-api/tests/api/test_todo_list.py
+- [X] T031 [P] [US2] Add owner-scoped list integration tests in services/todo-api/tests/integration/test_todo_list_owner_scope.py
 
 ### Implementation for User Story 2
 
-- [ ] T032 [US2] Implement list query parameters for Todo.status, offset, limit, search, sort, and order in services/todo-api/src/schemas/todo.py
-- [ ] T033 [US2] Implement owner-scoped filtering, case-insensitive title search and sorting, sorting for created time/updated time/status, and pagination in services/todo-api/src/repositories/todo_repository.py
-- [ ] T034 [US2] Implement `GET /v1/todos` in services/todo-api/src/api/todos.py
-- [ ] T035 [US2] Add list defaults and validation for offset 0, limit 10, maximum limit 10, and negative-offset rejection in services/todo-api/src/api/todos.py
+- [X] T032 [US2] Implement list query parameters for Todo.status, offset, limit, search, sort, and order in services/todo-api/src/schemas/todo.py
+- [X] T033 [US2] Implement owner-scoped filtering, case-insensitive title search and sorting, sorting for created time/updated time/status, and pagination in services/todo-api/src/repositories/todo_repository.py
+- [X] T034 [US2] Implement `GET /v1/todos` in services/todo-api/src/api/todos.py
+- [X] T035 [US2] Add list defaults and validation for offset 0, limit 10, maximum limit 10, and negative-offset rejection in services/todo-api/src/api/todos.py
 
 **Checkpoint**: User Stories 1 and 2 are independently functional.
 
@@ -87,17 +87,17 @@
 
 ### Tests for User Story 3
 
-- [ ] T036 [P] [US3] Add partial-update schema unit tests in services/todo-api/tests/unit/test_todo_update.py
-- [ ] T037 [P] [US3] Add update and delete API tests in services/todo-api/tests/api/test_todo_update_delete.py
-- [ ] T038 [P] [US3] Add update/delete owner-scope integration tests in services/todo-api/tests/integration/test_todo_mutation_owner_scope.py
+- [X] T036 [P] [US3] Add partial-update schema unit tests in services/todo-api/tests/unit/test_todo_update.py
+- [X] T037 [P] [US3] Add update and delete API tests in services/todo-api/tests/api/test_todo_update_delete.py
+- [X] T038 [P] [US3] Add update/delete owner-scope integration tests in services/todo-api/tests/integration/test_todo_mutation_owner_scope.py
 
 ### Implementation for User Story 3
 
-- [ ] T039 [US3] Implement allowed-field partial updates and permanent delete operations in services/todo-api/src/repositories/todo_repository.py
-- [ ] T040 [US3] Implement TodoUpdate validation for Todo.title, Todo.description, and Todo.status from data-model.md, including empty-payload and client-field rejection, in services/todo-api/src/schemas/todo.py
-- [ ] T041 [US3] Implement `PATCH /v1/todos/{todoId}` in services/todo-api/src/api/todos.py
-- [ ] T042 [US3] Implement `DELETE /v1/todos/{todoId}` in services/todo-api/src/api/todos.py
-- [ ] T043 [US3] Add atomic update and delete transaction handling in services/todo-api/src/repositories/todo_repository.py
+- [X] T039 [US3] Implement allowed-field partial updates and permanent delete operations in services/todo-api/src/repositories/todo_repository.py
+- [X] T040 [US3] Implement TodoUpdate validation for Todo.title, Todo.description, and Todo.status from data-model.md, including empty-payload and client-field rejection, in services/todo-api/src/schemas/todo.py
+- [X] T041 [US3] Implement `PATCH /v1/todos/{todoId}` in services/todo-api/src/api/todos.py
+- [X] T042 [US3] Implement `DELETE /v1/todos/{todoId}` in services/todo-api/src/api/todos.py
+- [X] T043 [US3] Add atomic update and delete transaction handling in services/todo-api/src/repositories/todo_repository.py
 
 **Checkpoint**: All user stories are independently functional.
 

@@ -1,10 +1,11 @@
 import uuid
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import String, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models.todo import Todo
-from src.schemas.todo import TodoCreate
+from src.schemas.todo import SortOrder, TodoCreate, TodoListParams, TodoSort, TodoUpdate
 
 
 async def create_todo(
@@ -35,3 +36,76 @@ async def get_todo(
         select(Todo).where(Todo.id == todo_id, Todo.owner_id == owner_id)
     )
     return result.scalar_one_or_none()
+
+
+async def list_todos(
+    session: AsyncSession,
+    *,
+    owner_id: uuid.UUID,
+    params: TodoListParams,
+) -> list[Todo]:
+    statement = select(Todo).where(Todo.owner_id == owner_id)
+    if params.status is not None:
+        statement = statement.where(Todo.status == params.status)
+    if params.search:
+        statement = statement.where(Todo.title.icontains(params.search, autoescape=True))
+
+    sort_columns = {
+        TodoSort.CREATED_AT: Todo.created_at,
+        TodoSort.UPDATED_AT: Todo.updated_at,
+        TodoSort.TITLE: func.lower(Todo.title),
+        TodoSort.STATUS: cast(Todo.status, String),
+    }
+    sort_column = sort_columns[params.sort]
+    ordering = sort_column.asc() if params.order is SortOrder.ASC else sort_column.desc()
+    statement = (
+        statement.order_by(ordering, Todo.id.asc())
+        .offset(params.offset)
+        .limit(params.limit)
+    )
+    result = await session.execute(statement)
+    return list(result.scalars().all())
+
+
+async def update_todo(
+    session: AsyncSession,
+    *,
+    todo_id: uuid.UUID,
+    owner_id: uuid.UUID,
+    data: TodoUpdate,
+) -> Todo | None:
+    result = await session.execute(
+        select(Todo)
+        .where(Todo.id == todo_id, Todo.owner_id == owner_id)
+        .with_for_update()
+    )
+    todo = result.scalar_one_or_none()
+    if todo is None:
+        return None
+
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(todo, field, value)
+    todo.updated_at = max(datetime.now(UTC), todo.updated_at + timedelta(microseconds=1))
+    await session.commit()
+    await session.refresh(todo)
+    return todo
+
+
+async def delete_todo(
+    session: AsyncSession,
+    *,
+    todo_id: uuid.UUID,
+    owner_id: uuid.UUID,
+) -> bool:
+    result = await session.execute(
+        select(Todo)
+        .where(Todo.id == todo_id, Todo.owner_id == owner_id)
+        .with_for_update()
+    )
+    todo = result.scalar_one_or_none()
+    if todo is None:
+        return False
+
+    await session.delete(todo)
+    await session.commit()
+    return True
