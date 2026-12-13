@@ -1,10 +1,10 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Problem(BaseModel):
     model_config = ConfigDict(extra="allow")
 
-    type: str = "about:blank"
+    type: str = Field(json_schema_extra={"format": "uri"})
     title: str
     status: int
     detail: str | None = None

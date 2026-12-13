@@ -19,8 +19,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Todo'
-        '400':
-          $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
     get:
@@ -60,6 +58,8 @@ paths:
                 $ref: '#/components/schemas/Todo'
         '404':
           $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
     patch:
       summary: Partially update an owned todo
       requestBody:
@@ -86,6 +86,31 @@ paths:
           description: Todo deleted
         '404':
           $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /health/live:
+    get:
+      summary: Health live
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+  /health/ready:
+    get:
+      summary: Health ready
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '503':
+          description: Database unavailable
 components:
   parameters:
     Offset:
@@ -152,6 +177,7 @@ components:
           maxLength: 100
         status:
           $ref: '#/components/schemas/TodoStatus'
+          default: todo
     TodoUpdate:
       type: object
       additionalProperties: false
@@ -207,6 +233,7 @@ components:
           maximum: 10
     Problem:
       type: object
+      additionalProperties: true
       required: [type, title, status]
       properties:
         type:
@@ -217,10 +244,13 @@ components:
         status:
           type: integer
         detail:
-          type: string
+          anyOf:
+            - type: string
+            - type: 'null'
         instance:
-          type: string
-          format: uri
+          anyOf:
+            - type: string
+            - type: 'null'
   responses:
     Problem:
       description: RFC 7807 problem details

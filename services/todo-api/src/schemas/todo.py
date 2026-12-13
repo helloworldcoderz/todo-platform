@@ -102,7 +102,10 @@ class TodoUpdate(BaseModel):
 
 
 class TodoListParams(BaseModel):
-    status: TodoStatus | None = None
+    status: Annotated[
+        TodoStatus | None,
+        WithJsonSchema({"type": "string", "enum": [status.value for status in TodoStatus]}),
+    ] = None
     search: str | None = None
     sort: TodoSort = TodoSort.CREATED_AT
     order: SortOrder = SortOrder.DESC
@@ -111,7 +114,7 @@ class TodoListParams(BaseModel):
 
 
 class TodoResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, extra="forbid")
 
     id: uuid.UUID
     owner_id: uuid.UUID
@@ -124,5 +127,5 @@ class TodoResponse(BaseModel):
 
 class TodoListResponse(BaseModel):
     items: list[TodoResponse]
-    offset: int
-    limit: int
+    offset: int = Field(ge=0)
+    limit: int = Field(ge=1, le=10)

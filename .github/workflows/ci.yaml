@@ -26,11 +26,13 @@ jobs:
         run: uv sync --project services/todo-api --dev
       - name: Ruff
         run: uv run --project services/todo-api ruff check services/todo-api
+      - name: Ruff format
+        run: uv run --project services/todo-api ruff format --check services/todo-api
       - name: Mypy
         run: uv run --project services/todo-api mypy services/todo-api/src
       - name: Tests
-        run: uv run --project services/todo-api pytest services/todo-api/tests
+        run: uv run --project services/todo-api pytest services/todo-api/tests --cov=src --cov-report=term-missing --cov-fail-under=70
       - name: OpenAPI drift
-        run: uv run --project services/todo-api pytest services/todo-api/tests/test_openapi_drift.py
+        run: uv run --project services/todo-api pytest services/todo-api/tests/test_openapi_drift.py --no-cov
       - name: Empty database migrations
-        run: uv run --project services/todo-api pytest services/todo-api/tests/test_migrations.py
+        run: uv run --project services/todo-api pytest services/todo-api/tests/test_migrations.py --no-cov

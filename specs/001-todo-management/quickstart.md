@@ -31,5 +31,16 @@
 
 ## Quality checks
 
-Run the todo-api unit and API suites, coverage, ruff, strict mypy, migration tests, and the
-OpenAPI drift check. The feature is ready only when CI passes and test coverage is at least 70%.
+From the repository root, run:
+
+```powershell
+uv run --project services/todo-api ruff check services/todo-api
+uv run --project services/todo-api ruff format --check services/todo-api
+uv run --project services/todo-api mypy services/todo-api/src
+uv run --project services/todo-api pytest services/todo-api/tests --cov=src --cov-report=term-missing --cov-fail-under=70
+uv run --project services/todo-api pytest services/todo-api/tests/test_openapi_drift.py --no-cov
+uv run --project services/todo-api pytest services/todo-api/tests/test_migrations.py --no-cov
+```
+
+The migration test starts an empty PostgreSQL test container. The feature is ready only when
+all checks pass and test coverage is at least 70%.

@@ -59,9 +59,7 @@ async def list_todos(
     sort_column = sort_columns[params.sort]
     ordering = sort_column.asc() if params.order is SortOrder.ASC else sort_column.desc()
     statement = (
-        statement.order_by(ordering, Todo.id.asc())
-        .offset(params.offset)
-        .limit(params.limit)
+        statement.order_by(ordering, Todo.id.asc()).offset(params.offset).limit(params.limit)
     )
     result = await session.execute(statement)
     return list(result.scalars().all())
@@ -75,9 +73,7 @@ async def update_todo(
     data: TodoUpdate,
 ) -> Todo | None:
     result = await session.execute(
-        select(Todo)
-        .where(Todo.id == todo_id, Todo.owner_id == owner_id)
-        .with_for_update()
+        select(Todo).where(Todo.id == todo_id, Todo.owner_id == owner_id).with_for_update()
     )
     todo = result.scalar_one_or_none()
     if todo is None:
@@ -98,9 +94,7 @@ async def delete_todo(
     owner_id: uuid.UUID,
 ) -> bool:
     result = await session.execute(
-        select(Todo)
-        .where(Todo.id == todo_id, Todo.owner_id == owner_id)
-        .with_for_update()
+        select(Todo).where(Todo.id == todo_id, Todo.owner_id == owner_id).with_for_update()
     )
     todo = result.scalar_one_or_none()
     if todo is None:

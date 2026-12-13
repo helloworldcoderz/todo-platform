@@ -1,5 +1,8 @@
+from typing import Any
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -9,7 +12,40 @@ from .database import session_factory
 from .logging_config import configure_logging
 
 configure_logging()
-app = FastAPI(title="Todo API", version="1.0.0")
+
+
+class TodoAPI(FastAPI):
+    def openapi(self) -> dict[str, Any]:
+        if self.openapi_schema is not None:
+            return self.openapi_schema
+
+        schema = get_openapi(
+            title=self.title,
+            version=self.version,
+            routes=self.routes,
+        )
+        for path_item in schema["paths"].values():
+            for operation in path_item.values():
+                if not isinstance(operation, dict):
+                    continue
+                for status_code in ("400", "404", "422"):
+                    response = operation.get("responses", {}).get(status_code)
+                    if response is not None:
+                        response["description"] = "RFC 7807 problem details"
+                        response["content"] = {
+                            "application/problem+json": {
+                                "schema": {"$ref": "#/components/schemas/Problem"}
+                            }
+                        }
+
+        components = schema.get("components", {}).get("schemas", {})
+        components.pop("HTTPValidationError", None)
+        components.pop("ValidationError", None)
+        self.openapi_schema = schema
+        return schema
+
+
+app = TodoAPI(title="Todo API", version="1.0.0")
 app.include_router(todos_router)
 
 
@@ -47,12 +83,16 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> JSONRe
     )
 
 
-@app.get("/health/live")
+@app.get("/health/live", summary="Health live")
 async def health_live() -> dict[str, str]:
     return {"status": "alive"}
 
 
-@app.get("/health/ready")
+@app.get(
+    "/health/ready",
+    summary="Health ready",
+    responses={503: {"description": "Database unavailable"}},
+)
 async def health_ready() -> JSONResponse:
     try:
         async with session_factory() as session:

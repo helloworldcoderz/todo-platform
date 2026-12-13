@@ -13,6 +13,7 @@ from src.repositories.todo_repository import (
     list_todos,
     update_todo,
 )
+from src.schemas.problem import Problem
 from src.schemas.todo import (
     TodoCreate,
     TodoListParams,
@@ -22,9 +23,16 @@ from src.schemas.todo import (
 )
 
 router = APIRouter(prefix="/v1/todos", tags=["todos"])
+PROBLEM_RESPONSE = {"model": Problem, "description": "RFC 7807 problem details"}
 
 
-@router.post("", response_model=TodoResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=TodoResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a todo",
+    responses={201: {"description": "Todo created"}, 422: PROBLEM_RESPONSE},
+)
 async def create_todo_endpoint(
     data: TodoCreate,
     session: Annotated[AsyncSession, Depends(get_session)],
@@ -38,7 +46,12 @@ async def create_todo_endpoint(
 @router.get(
     "/{todoId}",
     response_model=TodoResponse,
-    responses={404: {"description": "Todo not found"}},
+    summary="Get an owned todo",
+    responses={
+        200: {"description": "Todo found"},
+        404: PROBLEM_RESPONSE,
+        422: PROBLEM_RESPONSE,
+    },
 )
 async def get_todo_endpoint(
     todoId: uuid.UUID,
@@ -54,7 +67,12 @@ async def get_todo_endpoint(
     return TodoResponse.model_validate(todo)
 
 
-@router.get("", response_model=TodoListResponse)
+@router.get(
+    "",
+    response_model=TodoListResponse,
+    summary="List owned todos",
+    responses={200: {"description": "Matching todos"}, 422: PROBLEM_RESPONSE},
+)
 async def list_todos_endpoint(
     params: Annotated[TodoListParams, Query()],
     session: Annotated[AsyncSession, Depends(get_session)],
@@ -71,7 +89,12 @@ async def list_todos_endpoint(
 @router.patch(
     "/{todoId}",
     response_model=TodoResponse,
-    responses={404: {"description": "Todo not found"}},
+    summary="Partially update an owned todo",
+    responses={
+        200: {"description": "Todo updated"},
+        404: PROBLEM_RESPONSE,
+        422: PROBLEM_RESPONSE,
+    },
 )
 async def update_todo_endpoint(
     todoId: uuid.UUID,
@@ -97,7 +120,12 @@ async def update_todo_endpoint(
     "/{todoId}",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
-    responses={404: {"description": "Todo not found"}},
+    summary="Permanently delete an owned todo",
+    responses={
+        204: {"description": "Todo deleted"},
+        404: PROBLEM_RESPONSE,
+        422: PROBLEM_RESPONSE,
+    },
 )
 async def delete_todo_endpoint(
     todoId: uuid.UUID,

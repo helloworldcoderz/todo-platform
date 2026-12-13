@@ -103,15 +103,15 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T044 [P] Run and reconcile ruff formatting and lint checks for services/todo-api/
-- [ ] T045 [P] Run strict mypy for services/todo-api/
-- [ ] T046 [P] Run todo-api unit and integration tests with coverage for services/todo-api/tests/
-- [ ] T047 [P] Write the OpenAPI drift check test in services/todo-api/tests/test_openapi_drift.py
-- [ ] T048 Run the OpenAPI drift check between contracts/openapi.yaml and the todo-api app
-- [ ] T049 [P] Write the migration-on-empty-database test in services/todo-api/tests/test_migrations.py
-- [ ] T050 Run the migration test against an empty PostgreSQL database in services/todo-api/tests/
-- [ ] T051 Update contracts/openapi.yaml and service documentation if validation reveals contract mismatches
-- [ ] T052 Run the validation scenarios in specs/001-todo-management/quickstart.md
+- [X] T044 [P] Run and reconcile ruff formatting and lint checks for services/todo-api/
+- [X] T045 [P] Run strict mypy for services/todo-api/
+- [X] T046 [P] Run todo-api unit and integration tests with coverage for services/todo-api/tests/
+- [X] T047 [P] Write the OpenAPI drift check test in services/todo-api/tests/test_openapi_drift.py
+- [X] T048 Run the OpenAPI drift check between contracts/openapi.yaml and the todo-api app
+- [X] T049 [P] Write the migration-on-empty-database test in services/todo-api/tests/test_migrations.py
+- [X] T050 Run the migration test against an empty PostgreSQL database in services/todo-api/tests/
+- [X] T051 Update contracts/openapi.yaml and service documentation if validation reveals contract mismatches
+- [X] T052 Run the validation scenarios in specs/001-todo-management/quickstart.md
 
 ---
 
