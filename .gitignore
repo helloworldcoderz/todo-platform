@@ -15,3 +15,7 @@ htmlcov/
 .idea/
 .vscode/
 *.log
+services/todo-ui/node_modules/
+services/todo-ui/dist/
+services/todo-ui/coverage/
+services/todo-ui/.yarn/install-state.gz

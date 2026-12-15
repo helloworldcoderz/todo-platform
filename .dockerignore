@@ -11,3 +11,7 @@ htmlcov/
 .env
 .env.*
 *.log
+.env*
+services/todo-ui/node_modules/
+services/todo-ui/dist/
+services/todo-ui/coverage/
