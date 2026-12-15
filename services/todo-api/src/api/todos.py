@@ -78,11 +78,12 @@ async def list_todos_endpoint(
     session: Annotated[AsyncSession, Depends(get_session)],
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
 ) -> TodoListResponse:
-    todos = await list_todos(session, owner_id=current_user.id, params=params)
+    todos, total = await list_todos(session, owner_id=current_user.id, params=params)
     return TodoListResponse(
         items=[TodoResponse.model_validate(todo) for todo in todos],
         offset=params.offset,
         limit=params.limit,
+        total=total,
     )
 
 

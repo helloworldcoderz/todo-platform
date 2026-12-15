@@ -43,12 +43,15 @@ async def list_todos(
     *,
     owner_id: uuid.UUID,
     params: TodoListParams,
-) -> list[Todo]:
-    statement = select(Todo).where(Todo.owner_id == owner_id)
+) -> tuple[list[Todo], int]:
+    filters = [Todo.owner_id == owner_id]
     if params.status is not None:
-        statement = statement.where(Todo.status == params.status)
+        filters.append(Todo.status == params.status)
     if params.search:
-        statement = statement.where(Todo.title.icontains(params.search, autoescape=True))
+        filters.append(Todo.title.icontains(params.search, autoescape=True))
+
+    count_statement = select(func.count()).select_from(Todo).where(*filters)
+    total = (await session.execute(count_statement)).scalar_one()
 
     sort_columns = {
         TodoSort.CREATED_AT: Todo.created_at,
@@ -59,10 +62,14 @@ async def list_todos(
     sort_column = sort_columns[params.sort]
     ordering = sort_column.asc() if params.order is SortOrder.ASC else sort_column.desc()
     statement = (
-        statement.order_by(ordering, Todo.id.asc()).offset(params.offset).limit(params.limit)
+        select(Todo)
+        .where(*filters)
+        .order_by(ordering, Todo.id.asc())
+        .offset(params.offset)
+        .limit(params.limit)
     )
     result = await session.execute(statement)
-    return list(result.scalars().all())
+    return list(result.scalars().all()), total
 
 
 async def update_todo(

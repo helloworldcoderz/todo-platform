@@ -129,3 +129,4 @@ class TodoListResponse(BaseModel):
     items: list[TodoResponse]
     offset: int = Field(ge=0)
     limit: int = Field(ge=1, le=10)
+    total: int = Field(ge=0)

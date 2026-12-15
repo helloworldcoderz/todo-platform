@@ -28,7 +28,31 @@ def test_list_combines_filter_search_sort_and_pagination(client: TestClient) -> 
     assert response.status_code == 200
     assert response.json()["offset"] == 1
     assert response.json()["limit"] == 1
+    assert response.json()["total"] == 3
     assert [item["title"] for item in response.json()["items"]] == ["ALPHA middle"]
+
+
+def test_list_total_is_zero_when_no_todos_match(client: TestClient) -> None:
+    response = client.get("/v1/todos", params={"search": "missing"})
+
+    assert response.status_code == 200
+    assert response.json()["total"] == 0
+    assert response.json()["items"] == []
+
+
+def test_list_total_is_unaffected_by_offset_beyond_matches(client: TestClient) -> None:
+    for title in ("Alpha one", "Alpha two"):
+        response = client.post(
+            "/v1/todos",
+            json={"title": title, "description": "test"},
+        )
+        assert response.status_code == 201
+
+    response = client.get("/v1/todos", params={"search": "alpha", "offset": 5, "limit": 1})
+
+    assert response.status_code == 200
+    assert response.json()["total"] == 2
+    assert response.json()["items"] == []
 
 
 def test_list_defaults_to_ten_newest_first(client: TestClient) -> None:
