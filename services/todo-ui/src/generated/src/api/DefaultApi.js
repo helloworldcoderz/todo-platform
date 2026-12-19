@@ -148,7 +148,7 @@ export default class DefaultApi {
       let formParams = {
       };
 
-      let authNames = [];
+      let authNames = ['BearerAuth'];
       let contentTypes = [];
       let accepts = ['application/json', 'application/problem+json'];
       let returnType = TodoList;
@@ -199,7 +199,7 @@ export default class DefaultApi {
       let formParams = {
       };
 
-      let authNames = [];
+      let authNames = ['BearerAuth'];
       let contentTypes = ['application/json'];
       let accepts = ['application/json', 'application/problem+json'];
       let returnType = Todo;
@@ -245,7 +245,7 @@ export default class DefaultApi {
       let formParams = {
       };
 
-      let authNames = [];
+      let authNames = ['BearerAuth'];
       let contentTypes = [];
       let accepts = ['application/problem+json'];
       let returnType = null;
@@ -291,7 +291,7 @@ export default class DefaultApi {
       let formParams = {
       };
 
-      let authNames = [];
+      let authNames = ['BearerAuth'];
       let contentTypes = [];
       let accepts = ['application/json', 'application/problem+json'];
       let returnType = Todo;
@@ -342,7 +342,7 @@ export default class DefaultApi {
       let formParams = {
       };
 
-      let authNames = [];
+      let authNames = ['BearerAuth'];
       let contentTypes = ['application/json'];
       let accepts = ['application/json', 'application/problem+json'];
       let returnType = Todo;

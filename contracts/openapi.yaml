@@ -6,6 +6,8 @@ paths:
   /v1/todos:
     post:
       summary: Create a todo
+      security:
+        - BearerAuth: []
       requestBody:
         required: true
         content:
@@ -21,8 +23,16 @@ paths:
                 $ref: '#/components/schemas/Todo'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/SigningKeyUnavailable'
     get:
       summary: List owned todos
+      security:
+        - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/Offset'
         - $ref: '#/components/parameters/Limit'
@@ -39,6 +49,12 @@ paths:
                 $ref: '#/components/schemas/TodoList'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/SigningKeyUnavailable'
   /v1/todos/{todoId}:
     parameters:
       - name: todoId
@@ -49,6 +65,8 @@ paths:
           format: uuid
     get:
       summary: Get an owned todo
+      security:
+        - BearerAuth: []
       responses:
         '200':
           description: Todo found
@@ -60,8 +78,16 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/SigningKeyUnavailable'
     patch:
       summary: Partially update an owned todo
+      security:
+        - BearerAuth: []
       requestBody:
         required: true
         content:
@@ -79,8 +105,16 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/SigningKeyUnavailable'
     delete:
       summary: Permanently delete an owned todo
+      security:
+        - BearerAuth: []
       responses:
         '204':
           description: Todo deleted
@@ -88,6 +122,12 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/SigningKeyUnavailable'
   /health/live:
     get:
       summary: Health live
@@ -112,6 +152,10 @@ paths:
         '503':
           description: Database unavailable
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
   parameters:
     Offset:
       name: offset
@@ -256,6 +300,29 @@ components:
             - type: 'null'
   responses:
     Problem:
+      description: RFC 7807 problem details
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: RFC 7807 problem details
+      headers:
+        WWW-Authenticate:
+          description: Bearer authentication challenge
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: RFC 7807 problem details
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    SigningKeyUnavailable:
       description: RFC 7807 problem details
       content:
         application/problem+json:

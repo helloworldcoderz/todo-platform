@@ -21,6 +21,9 @@ services:
     command: ["uv", "run", "alembic", "upgrade", "head"]
     environment:
       TODO_API_DATABASE_URL: postgresql+asyncpg://todo:todo@postgres:5432/todo
+      TODO_API_TENANT_ID: ${TODO_API_TENANT_ID:?TODO_API_TENANT_ID is required}
+      TODO_API_AUDIENCE: ${TODO_API_AUDIENCE:?TODO_API_AUDIENCE is required}
+      TODO_API_REQUIRED_SCOPE: ${TODO_API_REQUIRED_SCOPE:?TODO_API_REQUIRED_SCOPE is required}
     depends_on:
       postgres:
         condition: service_healthy
@@ -31,6 +34,9 @@ services:
       context: ./services/todo-api
     environment:
       TODO_API_DATABASE_URL: postgresql+asyncpg://todo:todo@postgres:5432/todo
+      TODO_API_TENANT_ID: ${TODO_API_TENANT_ID:?TODO_API_TENANT_ID is required}
+      TODO_API_AUDIENCE: ${TODO_API_AUDIENCE:?TODO_API_AUDIENCE is required}
+      TODO_API_REQUIRED_SCOPE: ${TODO_API_REQUIRED_SCOPE:?TODO_API_REQUIRED_SCOPE is required}
     depends_on:
       todo-api-migrations:
         condition: service_completed_successfully

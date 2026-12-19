@@ -105,6 +105,20 @@ def test_generated_openapi_matches_committed_contract() -> None:
     contract = yaml.safe_load(CONTRACT_PATH.read_text(encoding="utf-8"))
     generated = app.openapi()
 
+    security_schemes = generated["components"]["securitySchemes"]
+    assert security_schemes["BearerAuth"] == {"type": "http", "scheme": "bearer"}
+    for path in ("/v1/todos", "/v1/todos/{todoId}"):
+        for operation in generated["paths"][path].values():
+            if not isinstance(operation, dict) or "responses" not in operation:
+                continue
+            assert operation["security"] == [{"BearerAuth": []}]
+            responses = operation["responses"]
+            for status_code in ("401", "403", "503"):
+                assert "application/problem+json" in responses[status_code]["content"]
+            assert "WWW-Authenticate" in responses["401"]["headers"]
+    for path in ("/health/live", "/health/ready"):
+        assert "security" not in generated["paths"][path]["get"]
+
     assert generated["openapi"] == contract["openapi"]
     assert generated["info"] == contract["info"]
     assert normalized_paths(generated) == normalized_paths(contract)

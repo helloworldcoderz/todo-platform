@@ -7,12 +7,15 @@ client = TestClient(app)
 
 
 def test_health_live() -> None:
+    assert "authorization" not in client.headers
     response = client.get("/health/live")
     assert response.status_code == 200
     assert response.json() == {"status": "alive"}
 
 
 def test_health_ready(monkeypatch) -> None:
+    assert "authorization" not in client.headers
+
     class ReadySession:
         async def __aenter__(self):
             return self
@@ -30,6 +33,8 @@ def test_health_ready(monkeypatch) -> None:
 
 
 def test_health_ready_database_unavailable(monkeypatch) -> None:
+    assert "authorization" not in client.headers
+
     class BrokenSession:
         async def __aenter__(self):
             raise OperationalError("SELECT 1", {}, Exception("database unavailable"))

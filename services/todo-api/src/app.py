@@ -24,11 +24,14 @@ class TodoAPI(FastAPI):
             version=self.version,
             routes=self.routes,
         )
-        for path_item in schema["paths"].values():
+        for path, path_item in schema["paths"].items():
+            problem_statuses: tuple[str, ...] = ("400", "401", "403", "404", "422")
+            if path.startswith("/v1/todos"):
+                problem_statuses = (*problem_statuses, "503")
             for operation in path_item.values():
                 if not isinstance(operation, dict):
                     continue
-                for status_code in ("400", "404", "422"):
+                for status_code in problem_statuses:
                     response = operation.get("responses", {}).get(status_code)
                     if response is not None:
                         response["description"] = "RFC 7807 problem details"

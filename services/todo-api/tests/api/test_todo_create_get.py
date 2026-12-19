@@ -1,7 +1,9 @@
+import uuid
+
 from fastapi.testclient import TestClient
 
 
-def test_create_and_get_todo(client: TestClient) -> None:
+def test_create_and_get_todo(client: TestClient, test_user_id: uuid.UUID) -> None:
     response = client.post(
         "/v1/todos",
         json={"title": "Read a book", "description": "Read chapter one"},
@@ -12,7 +14,7 @@ def test_create_and_get_todo(client: TestClient) -> None:
     assert created["title"] == "Read a book"
     assert created["description"] == "Read chapter one"
     assert created["status"] == "todo"
-    assert created["owner_id"] == "00000000-0000-0000-0000-000000000001"
+    assert created["owner_id"] == str(test_user_id)
     assert created["id"]
     assert created["created_at"]
     assert created["updated_at"]

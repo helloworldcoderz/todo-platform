@@ -1,5 +1,5 @@
 import uuid
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +24,20 @@ from src.schemas.todo import (
 
 router = APIRouter(prefix="/v1/todos", tags=["todos"])
 PROBLEM_RESPONSE = {"model": Problem, "description": "RFC 7807 problem details"}
+AUTH_RESPONSES: dict[int | str, dict[str, Any]] = {
+    401: {
+        "model": Problem,
+        "description": "RFC 7807 problem details",
+        "headers": {
+            "WWW-Authenticate": {
+                "description": "Bearer authentication challenge",
+                "schema": {"type": "string"},
+            },
+        },
+    },
+    403: {"model": Problem, "description": "RFC 7807 problem details"},
+    503: {"model": Problem, "description": "RFC 7807 problem details"},
+}
 
 
 @router.post(
@@ -31,7 +45,11 @@ PROBLEM_RESPONSE = {"model": Problem, "description": "RFC 7807 problem details"}
     response_model=TodoResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create a todo",
-    responses={201: {"description": "Todo created"}, 422: PROBLEM_RESPONSE},
+    responses={
+        **AUTH_RESPONSES,
+        201: {"description": "Todo created"},
+        422: PROBLEM_RESPONSE,
+    },
 )
 async def create_todo_endpoint(
     data: TodoCreate,
@@ -48,6 +66,7 @@ async def create_todo_endpoint(
     response_model=TodoResponse,
     summary="Get an owned todo",
     responses={
+        **AUTH_RESPONSES,
         200: {"description": "Todo found"},
         404: PROBLEM_RESPONSE,
         422: PROBLEM_RESPONSE,
@@ -71,7 +90,11 @@ async def get_todo_endpoint(
     "",
     response_model=TodoListResponse,
     summary="List owned todos",
-    responses={200: {"description": "Matching todos"}, 422: PROBLEM_RESPONSE},
+    responses={
+        **AUTH_RESPONSES,
+        200: {"description": "Matching todos"},
+        422: PROBLEM_RESPONSE,
+    },
 )
 async def list_todos_endpoint(
     params: Annotated[TodoListParams, Query()],
@@ -92,6 +115,7 @@ async def list_todos_endpoint(
     response_model=TodoResponse,
     summary="Partially update an owned todo",
     responses={
+        **AUTH_RESPONSES,
         200: {"description": "Todo updated"},
         404: PROBLEM_RESPONSE,
         422: PROBLEM_RESPONSE,
@@ -123,6 +147,7 @@ async def update_todo_endpoint(
     response_class=Response,
     summary="Permanently delete an owned todo",
     responses={
+        **AUTH_RESPONSES,
         204: {"description": "Todo deleted"},
         404: PROBLEM_RESPONSE,
         422: PROBLEM_RESPONSE,

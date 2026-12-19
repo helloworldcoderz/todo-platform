@@ -100,6 +100,10 @@ List owned todos
 
 ```javascript
 import TodoApi from 'todo_api';
+let defaultClient = TodoApi.ApiClient.instance;
+// Configure Bearer access token for authorization: BearerAuth
+let BearerAuth = defaultClient.authentications['BearerAuth'];
+BearerAuth.accessToken = "YOUR ACCESS TOKEN"
 
 let apiInstance = new TodoApi.DefaultApi();
 let opts = {
@@ -136,7 +140,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -154,6 +158,10 @@ Create a todo
 
 ```javascript
 import TodoApi from 'todo_api';
+let defaultClient = TodoApi.ApiClient.instance;
+// Configure Bearer access token for authorization: BearerAuth
+let BearerAuth = defaultClient.authentications['BearerAuth'];
+BearerAuth.accessToken = "YOUR ACCESS TOKEN"
 
 let apiInstance = new TodoApi.DefaultApi();
 let todoCreate = new TodoApi.TodoCreate(); // TodoCreate | 
@@ -178,7 +186,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -196,6 +204,10 @@ Permanently delete an owned todo
 
 ```javascript
 import TodoApi from 'todo_api';
+let defaultClient = TodoApi.ApiClient.instance;
+// Configure Bearer access token for authorization: BearerAuth
+let BearerAuth = defaultClient.authentications['BearerAuth'];
+BearerAuth.accessToken = "YOUR ACCESS TOKEN"
 
 let apiInstance = new TodoApi.DefaultApi();
 let todoId = "todoId_example"; // String | 
@@ -220,7 +232,7 @@ null (empty response body)
 
 ### Authorization
 
-No authorization required
+[BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -238,6 +250,10 @@ Get an owned todo
 
 ```javascript
 import TodoApi from 'todo_api';
+let defaultClient = TodoApi.ApiClient.instance;
+// Configure Bearer access token for authorization: BearerAuth
+let BearerAuth = defaultClient.authentications['BearerAuth'];
+BearerAuth.accessToken = "YOUR ACCESS TOKEN"
 
 let apiInstance = new TodoApi.DefaultApi();
 let todoId = "todoId_example"; // String | 
@@ -262,7 +278,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -280,6 +296,10 @@ Partially update an owned todo
 
 ```javascript
 import TodoApi from 'todo_api';
+let defaultClient = TodoApi.ApiClient.instance;
+// Configure Bearer access token for authorization: BearerAuth
+let BearerAuth = defaultClient.authentications['BearerAuth'];
+BearerAuth.accessToken = "YOUR ACCESS TOKEN"
 
 let apiInstance = new TodoApi.DefaultApi();
 let todoId = "todoId_example"; // String | 
@@ -306,7 +326,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 

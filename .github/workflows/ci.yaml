@@ -7,6 +7,10 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    env:
+      TODO_API_TENANT_ID: ${{ vars.TODO_API_TENANT_ID || '11111111-1111-4111-8111-111111111111' }}
+      TODO_API_AUDIENCE: ${{ vars.TODO_API_AUDIENCE || 'api://todo-api-test' }}
+      TODO_API_REQUIRED_SCOPE: ${{ vars.TODO_API_REQUIRED_SCOPE || 'access_as_user' }}
     services:
       postgres:
         image: postgres:16
@@ -36,6 +40,51 @@ jobs:
         run: uv run --project services/todo-api pytest services/todo-api/tests/test_openapi_drift.py --no-cov
       - name: Empty database migrations
         run: uv run --project services/todo-api pytest services/todo-api/tests/test_migrations.py --no-cov
+      - name: Start Compose stack
+        run: docker compose up --build -d
+      - name: Wait for todo-api health
+        shell: pwsh
+        run: |
+          $deadline = (Get-Date).AddMinutes(3)
+          $health = ""
+          do {
+            $containerId = docker compose ps -q todo-api
+            if ($containerId) {
+              $health = docker inspect --format='{{.State.Health.Status}}' $containerId
+              if ($health -eq "healthy") {
+                break
+              }
+            }
+            Start-Sleep -Seconds 5
+          } while ((Get-Date) -lt $deadline)
+          if ($health -ne "healthy") {
+            throw "todo-api did not become healthy before the timeout."
+          }
+      - name: Wait for nginx container
+        shell: pwsh
+        run: |
+          $deadline = (Get-Date).AddMinutes(2)
+          $uiStatus = ""
+          do {
+            $containerId = docker compose ps -q todo-ui
+            if ($containerId) {
+              $uiStatus = docker inspect --format='{{.State.Status}}' $containerId
+              if ($uiStatus -eq "running") {
+                break
+              }
+            }
+            Start-Sleep -Seconds 2
+          } while ((Get-Date) -lt $deadline)
+          if ($uiStatus -ne "running") {
+            throw "todo-ui/nginx did not start before the timeout."
+          }
+          Start-Sleep -Seconds 2
+      - name: Smoke test through nginx
+        shell: pwsh
+        run: ./scripts/compose-nginx-smoke.ps1
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose down
 
   todo-ui:
     runs-on: ubuntu-latest
