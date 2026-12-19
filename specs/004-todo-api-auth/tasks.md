@@ -4,7 +4,7 @@ description: "Implementation tasks for authenticated todo API access"
 
 # Tasks: Authenticated Todo API Access
 
-**Feature Branch**: Not created (current checkout: `master`) | **Status**: Draft
+**Feature Branch**: `004-todo-api-auth` | **Status**: Draft
 
 **Input**: Design documents from `specs/004-todo-api-auth/`
 
