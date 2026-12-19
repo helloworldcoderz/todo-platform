@@ -72,6 +72,20 @@ describe("TodoListPage", () => {
     );
   });
 
+  it("keeps the retryable list error for a server error (US2-6)", async () => {
+    list
+      .mockRejectedValueOnce({ status: 500, body: { status: 500 } })
+      .mockResolvedValueOnce({ items: [], offset: 0, limit: 10, total: 0 });
+
+    render(<TodoListPage />);
+    await screen.findByText("Could not retrieve todos");
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+    expect(
+      screen.queryByText("Could not retrieve todos"),
+    ).not.toBeInTheDocument();
+  });
+
   it("navigates to the next page", async () => {
     list.mockResolvedValue({
       items: [

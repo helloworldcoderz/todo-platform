@@ -4,7 +4,7 @@ description: "Implementation tasks for authenticated todo API access"
 
 # Tasks: Authenticated Todo API Access
 
-**Feature Branch**: Not created (current checkout: `master`) | **Status**: Draft
+**Feature Branch**: `004-todo-api-auth` | **Status**: Draft
 
 **Input**: Design documents from `specs/004-todo-api-auth/`
 
@@ -144,7 +144,7 @@ the release gate remains in force meanwhile.
 
 - [X] T024 Search `services/todo-api/` and `specs/004-todo-api-auth/` for leftover fixed-development-user identity references and UUID literals; replace runtime/test assumptions with token-derived identities, remove obsolete UUID literals from documentation, and leave the former owner's literal UUID only in `services/todo-api/src/migrations/versions/20261219_0002_remove_development_user_todos.py` while preserving the specification's migration requirement.
 - [X] T025 Update `specs/004-todo-api-auth/quickstart.md` with app-only 403, 60-second leeway, key-service 503, 401 challenge, and Compose/nginx 401 validation scenarios.
-- [ ] T026 From the repository root, run `uv run --project services/todo-api ruff check services/todo-api`, `uv run --project services/todo-api ruff format --check services/todo-api`, `uv run --project services/todo-api mypy services/todo-api/src`, `uv run --project services/todo-api pytest services/todo-api/tests`, the targeted migration and OpenAPI drift checks, and `scripts/compose-nginx-smoke.ps1` against a healthy Compose stack; confirm the commands and paths documented in `specs/004-todo-api-auth/quickstart.md`.
+- [X] T026 From the repository root, run `uv run --project services/todo-api ruff check services/todo-api`, `uv run --project services/todo-api ruff format --check services/todo-api`, `uv run --project services/todo-api mypy services/todo-api/src`, `uv run --project services/todo-api pytest services/todo-api/tests`, the targeted migration and OpenAPI drift checks, and `scripts/compose-nginx-smoke.ps1` against a healthy Compose stack; confirm the commands and paths documented in `specs/004-todo-api-auth/quickstart.md`.
 - [ ] T027 Record the release gate and follow-up UI sign-in feature's end-to-end verification evidence in `specs/004-todo-api-auth/quickstart.md`: implementing and verifying this feature on its feature branch and in local development (Docker Compose on Docker Desktop) is permitted before UI sign-in exists, but compliance with Principle VI (MSAL sign-in in todo-ui) is mandatory before merging to `main` or deploying anywhere beyond local development; keep this task blocked until the follow-up feature is complete and verified end to end.
 - [X] T028 Record the approved generated-client exception by regenerating the API client from the canonical bearer-auth contract using the pinned `yarn generate:client` command in `services/todo-ui/`; keep generated output only under `services/todo-ui/src/generated/` and verify a second generation makes no further changes.
 

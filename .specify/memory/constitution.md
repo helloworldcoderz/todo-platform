@@ -1,17 +1,19 @@
 <!--
 Sync Impact Report:
-- Version change: 1.1.0 → 2.0.0
+- Version change: 2.0.0 → 2.0.1 (PATCH: clarifications; no principle added, removed, or
+  redefined)
 - Modified principles:
-  - I. Independent, Data-Owned Microservices: Microsoft Entra ID replaces the planned
-    custom identity service as the identity provider.
-  - II. Contract-First API Development: bearer authentication and todo-operation 401/403
-    responses are required in the OpenAPI contract.
-  - V. Identity Boundary and Operational Transparency: replaces the development user and
-    planned custom identity service with mandatory Microsoft Entra ID token validation.
-  - VI. Contract-Consumer UI: adds MSAL sign-in, token handling, and signed-in user controls;
-    public deployment remains out of scope.
+  - VI. Contract-Consumer UI (title unchanged):
+    - "Unauthenticated users MUST be redirected to sign in" is now "MUST be required to sign
+      in" before any todo data is requested; after an explicit user sign-out the UI shows a
+      signed-out screen with a Sign in action and does not redirect automatically.
+    - Interaction-required/401 recovery: automatic sign-in redirects are capped at one per
+      recovery; if still unauthorized after returning, the UI shows an explicit
+      "Sign in again" action instead of redirecting again.
 - Added sections: none.
 - Removed sections: none.
+- Dependent artifacts: specs/005-todo-ui-sign-in plan.md (flags F2/F3) and the
+  /speckit-analyze findings C1/C2 are resolved by this amendment; templates need no change.
 - Follow-up TODOs: none.
 -->
 # Todo Platform Constitution
@@ -87,11 +89,15 @@ preferences such as the theme. The UI MUST enforce the same input limits as the 
 immediate feedback, while the API remains authoritative.
 
 todo-ui MUST use `@azure/msal-browser` and `@azure/msal-react` with the authorization code
-flow with PKCE and full-page redirect sign-in. Unauthenticated users MUST be redirected to
-sign in before any todo data is requested. The UI MUST acquire an access token for the
-todo-api scope, send it as a Bearer token on every API request, and renew it silently. On an
-interaction-required error or a 401 response, the UI MUST send the user back through sign-in
-and return them to the same view. Tenant ID, client ID, and API scope MUST be supplied to the
+flow with PKCE and full-page redirect sign-in. Unauthenticated users MUST be required to
+sign in before any todo data is requested. After an explicit user sign-out, the UI MUST show
+a signed-out screen with a Sign in action and MUST NOT redirect automatically. The UI MUST
+acquire an access token for the todo-api scope, send it as a Bearer token on every API
+request, and renew it silently. On an interaction-required error or a 401 response, the UI
+MUST send the user back through sign-in and return them to the same view. Automatic sign-in
+redirects MUST be capped at one per recovery; if the user is still unauthorized after
+returning, the UI MUST show an explicit "Sign in again" action instead of redirecting again.
+Tenant ID, client ID, and API scope MUST be supplied to the
 UI container as runtime environment variables; the UI MUST NOT have a client secret. The
 header MUST show the signed-in user's name and a sign-out button. There MUST be no inactivity
 timeout beyond Microsoft's session limits.
@@ -152,4 +158,4 @@ principle removals or redefinitions, MINOR for a new or materially expanded prin
 section, and PATCH for clarifications or non-semantic refinements. A compliance review MUST
 precede merge and MUST identify intentional exceptions explicitly.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-19
+**Version**: 2.0.1 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-19

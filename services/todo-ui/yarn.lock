@@ -42,6 +42,32 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@azure/msal-browser@npm:^5.32.0":
+  version: 5.32.0
+  resolution: "@azure/msal-browser@npm:5.32.0"
+  dependencies:
+    "@azure/msal-common": "npm:16.18.1"
+  checksum: 10c0/f3286b8236e47d0faf3ef9999775d05830f984931a01a2a693732c46361506db0124778998eaf932658c0302b900e3769ea3cf2454e1ab03b1cdfb22d51c1e5b
+  languageName: node
+  linkType: hard
+
+"@azure/msal-common@npm:16.18.1":
+  version: 16.18.1
+  resolution: "@azure/msal-common@npm:16.18.1"
+  checksum: 10c0/039a82c35d0e832df1fa0a6c76fd5311a495d91ddb1219633af6fcd86284d1a576a5587af6bd8b709e2ab6281f0d5f75316e3b1ce324894402176a9e466fa60a
+  languageName: node
+  linkType: hard
+
+"@azure/msal-react@npm:^5.9.1":
+  version: 5.9.1
+  resolution: "@azure/msal-react@npm:5.9.1"
+  peerDependencies:
+    "@azure/msal-browser": ^5.32.0
+    react: ^16.8.0 || ^17 || ^18 || ^19.2.1
+  checksum: 10c0/1340e8a6a2d1402518adc62bd26afd3d4ddd6ccaeb136c8a3662d432295f2930b207245b6d24b142d188da23657d53fbc9e01e7aa37461e2597027ba87ac47c5
+  languageName: node
+  linkType: hard
+
 "@babel/code-frame@npm:^7.10.4, @babel/code-frame@npm:^7.29.17":
   version: 7.29.17
   resolution: "@babel/code-frame@npm:7.29.17"
@@ -5108,6 +5134,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "todo-ui@workspace:."
   dependencies:
+    "@azure/msal-browser": "npm:^5.32.0"
+    "@azure/msal-react": "npm:^5.9.1"
     "@eslint/js": "npm:^9.17.0"
     "@testing-library/dom": "npm:^10.4.0"
     "@testing-library/jest-dom": "npm:^6.6.3"
