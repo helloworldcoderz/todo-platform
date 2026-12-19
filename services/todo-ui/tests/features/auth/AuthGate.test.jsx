@@ -62,9 +62,13 @@ describe("AuthGate", () => {
     "shows the sign-in failed wording for %s with Sign in again (FR-009)",
     async (reason, text) => {
       const session = makeSession();
-      session.setStatus("signInFailed", { failureReason: reason });
+      session.setStatus("signInFailed", {
+        failureReason: reason,
+        errorCode: "invalid_request",
+      });
       render(<AuthGate session={session}>content</AuthGate>);
       expect(screen.getByRole("alert")).toHaveTextContent(text);
+      expect(screen.getByText("invalid_request")).toBeInTheDocument();
       await userEvent.click(
         screen.getByRole("button", { name: "Sign in again" }),
       );

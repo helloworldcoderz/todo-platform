@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { InteractionRequiredAuthError } from "@azure/msal-browser";
 import {
   AuthRecoveryError,
   createAuthSession,
+  errorCodeFor,
   failureReasonFor,
 } from "../../../src/features/auth/authSession.js";
 import { decodeRedirectState } from "../../../src/features/auth/returnAddress.js";
@@ -78,15 +79,31 @@ describe("authSession: initial sign-in (US1)", () => {
   ])(
     "shows sign-in failed for redirect error %s (US1-4, US2-3)",
     async (errorCode, reason) => {
-      const { msal, session } = setup({ outcome: { error: { errorCode } } });
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const { msal, session } = setup({
+        outcome: { error: { errorCode, errorMessage: "AADSTS00000: details" } },
+      });
       await flush();
       expect(session.getSnapshot()).toMatchObject({
         status: "signInFailed",
         failureReason: reason,
+        errorCode,
       });
       expect(msal.loginRedirect).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledWith(
+        `todo-ui sign-in failed: ${errorCode}`,
+        "AADSTS00000: details",
+      );
+      warn.mockRestore();
     },
   );
+
+  it("reports unknown_error when the error has no code", () => {
+    expect(errorCodeFor(new Error("x"))).toBe("unknown_error");
+    expect(errorCodeFor({ errorCode: "state_mismatch" })).toBe(
+      "state_mismatch",
+    );
+  });
 
   it("denies an account from another directory and requests no token (US1-4)", async () => {
     const other = makeAccount({

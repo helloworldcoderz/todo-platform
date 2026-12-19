@@ -57,7 +57,7 @@ const FAILURE_MESSAGES = {
   recoveryFailed: "Your session could not be renewed.",
 };
 
-export function SignInFailedScreen({ failureReason, onSignIn }) {
+export function SignInFailedScreen({ failureReason, errorCode, onSignIn }) {
   return (
     <ScreenFrame>
       <div
@@ -67,6 +67,11 @@ export function SignInFailedScreen({ failureReason, onSignIn }) {
         <p className="mb-4">
           {FAILURE_MESSAGES[failureReason] ?? FAILURE_MESSAGES.failed}
         </p>
+        {errorCode && (
+          <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
+            Error code: <code>{errorCode}</code>
+          </p>
+        )}
         <button type="button" className={buttonClass} onClick={onSignIn}>
           Sign in again
         </button>

@@ -96,7 +96,7 @@ description: "Task list for Sign-in for the Todo Web Application"
 
 ### Early real-Entra verification (release gate, plan flag F4)
 
-- [ ] T032 [US1] Verify sign-in against the real Entra registration (todo-ui SPA registration, todo-api `access_as_user` scope) following `specs/005-todo-ui-sign-in/quickstart.md` §5 with real values only in the gitignored repo-root `.env`: `docker compose up --build -d`, sign in at `http://localhost:8080`, confirm `/v1/todos` 200 with Bearer header, address restored, Local Storage contains only `todo-ui-theme`, token claims `ver`=2.0 / `scp` contains `access_as_user` / `tid` matches / `aud` matches `TODO_API_AUDIENCE`; record the result (no IDs, no tokens) in `specs/005-todo-ui-sign-in/quickstart.md` under a new "Verification log" line, and stop to fix configuration before continuing if it fails
+- [X] T032 [US1] Verify sign-in against the real Entra registration (todo-ui SPA registration, todo-api `access_as_user` scope) following `specs/005-todo-ui-sign-in/quickstart.md` §5 with real values only in the gitignored repo-root `.env`: `docker compose up --build -d`, sign in at `http://localhost:8080`, confirm `/v1/todos` 200 with Bearer header, address restored, Local Storage contains only `todo-ui-theme`, token claims `ver`=2.0 / `scp` contains `access_as_user` / `tid` matches / `aud` matches `TODO_API_AUDIENCE`; record the result (no IDs, no tokens) in `specs/005-todo-ui-sign-in/quickstart.md` under a new "Verification log" line, and stop to fix configuration before continuing if it fails
 
 **Checkpoint**: MVP — signed-out users are redirected, signed-in users see their todos with Bearer tokens, misconfiguration and wrong tenant are blocked
 

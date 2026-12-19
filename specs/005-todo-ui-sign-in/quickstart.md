@@ -101,3 +101,17 @@ Do this as soon as US1 builds, before US2 and US3 work continues.
    - `aud` matches `TODO_API_AUDIENCE`. For v2 tokens `aud` is usually the todo-api
      **client ID**, not the `api://` URI; adjust `.env` if the API returns 401.
 4. Record the result in the feature's PR. The Spec 004 merge gate depends on it.
+
+## 6. Troubleshooting seen during verification
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "Sign-in failed." with error code `invalid_resource` (AADSTS500011) | `TODO_UI_API_SCOPE` named the todo-ui app instead of todo-api | Use the todo-api **Application ID URI** from todo-api → Expose an API, plus `/access_as_user`. With the default URI its GUID equals `TODO_API_AUDIENCE` |
+| `TODO_UI_CLIENT_ID` rejected as invalid | A copy/paste slip left 9 characters in the first block | Use the portal's copy button; the format is 8-4-4-4-12 |
+
+## Verification log
+
+- 2026-12-19, T032 (real Entra registration, Docker Compose at `http://localhost:8080`): **PASS**. Sign-in through
+  Microsoft completed, the user returned to the app, and `GET /v1/todos` returned 200 through nginx, so the API
+  accepted the token after checking issuer, audience, `ver` 2.0 and the `access_as_user` scope. The API logs contain
+  no tokens. Still to confirm by hand in T051: Local Storage holds only `todo-ui-theme`.

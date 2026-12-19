@@ -42,6 +42,20 @@ export function failureReasonFor(error) {
 
 const never = () => new Promise(() => {});
 
+/** The MSAL error code, safe to show and log (never contains a token). */
+export function errorCodeFor(error) {
+  const code = error?.errorCode ?? error?.code;
+  return typeof code === "string" && code ? code : "unknown_error";
+}
+
+function reportSignInError(error) {
+  // Error codes and messages from MSAL/Entra (e.g. AADSTS codes) never include tokens.
+  console.warn(
+    `todo-ui sign-in failed: ${errorCodeFor(error)}`,
+    error?.errorMessage ?? error?.message ?? "",
+  );
+}
+
 /**
  * The sign-in coordinator: one per page load. Holds the status that AuthGate renders,
  * acquires tokens, and makes sure at most one automatic sign-in redirect happens per
@@ -52,6 +66,7 @@ export function createAuthSession({ msal, config }) {
     status: AuthStatus.INITIALIZING,
     account: null,
     failureReason: null,
+    errorCode: null,
   };
   const listeners = new Set();
   let returnedFromSignIn = false;
@@ -72,7 +87,11 @@ export function createAuthSession({ msal, config }) {
   function startRedirect(reason) {
     if (redirectPromise) return redirectPromise;
     clearSignedOutMarker();
-    setState({ status: AuthStatus.REDIRECTING, failureReason: null });
+    setState({
+      status: AuthStatus.REDIRECTING,
+      failureReason: null,
+      errorCode: null,
+    });
     const state = encodeRedirectState({
       returnTo: captureReturnAddress(),
       reason,
@@ -81,9 +100,11 @@ export function createAuthSession({ msal, config }) {
       .then(() => msal.loginRedirect({ scopes: [config.apiScope], state }))
       .then(never, (error) => {
         redirectPromise = null;
+        reportSignInError(error);
         setState({
           status: AuthStatus.SIGN_IN_FAILED,
           failureReason: failureReasonFor(error),
+          errorCode: errorCodeFor(error),
         });
         throw new AuthRecoveryError("Sign-in could not start");
       });
@@ -92,9 +113,11 @@ export function createAuthSession({ msal, config }) {
 
   function start({ result = null, error = null } = {}) {
     if (error) {
+      reportSignInError(error);
       setState({
         status: AuthStatus.SIGN_IN_FAILED,
         failureReason: failureReasonFor(error),
+        errorCode: errorCodeFor(error),
       });
       return;
     }

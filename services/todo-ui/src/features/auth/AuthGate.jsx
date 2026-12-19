@@ -10,7 +10,7 @@ import { AuthSessionProvider } from "./useAuthSession.js";
 
 /** Renders exactly one screen for the session status; children only when signed in. */
 export default function AuthGate({ session, children }) {
-  const { status, failureReason } = useSyncExternalStore(
+  const { status, failureReason, errorCode } = useSyncExternalStore(
     session.subscribe,
     session.getSnapshot,
   );
@@ -26,7 +26,11 @@ export default function AuthGate({ session, children }) {
       break;
     case AuthStatus.SIGN_IN_FAILED:
       content = (
-        <SignInFailedScreen failureReason={failureReason} onSignIn={signIn} />
+        <SignInFailedScreen
+          failureReason={failureReason}
+          errorCode={errorCode}
+          onSignIn={signIn}
+        />
       );
       break;
     case AuthStatus.ACCESS_DENIED:
