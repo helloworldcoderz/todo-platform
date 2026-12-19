@@ -49,6 +49,10 @@ services:
   todo-ui:
     build:
       context: ./services/todo-ui
+    environment:
+      TODO_UI_TENANT_ID: ${TODO_UI_TENANT_ID:?TODO_UI_TENANT_ID is required}
+      TODO_UI_CLIENT_ID: ${TODO_UI_CLIENT_ID:?TODO_UI_CLIENT_ID is required}
+      TODO_UI_API_SCOPE: ${TODO_UI_API_SCOPE:?TODO_UI_API_SCOPE is required}
     ports:
       - "8080:80"
     depends_on:

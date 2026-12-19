@@ -11,9 +11,14 @@ import { useDeleteTodo } from "./useDeleteTodo.js";
 import { useTheme } from "../theme/useTheme.js";
 import { useListViewState } from "./useListViewState.js";
 import { useTodoList } from "./useTodoList.js";
+import { useAuthSession } from "../auth/useAuthSession.js";
 
 export default function TodoListPage() {
   const { theme, toggleTheme } = useTheme();
+  const auth = useAuthSession();
+  const account = auth?.snapshot?.account;
+  const accountName = account ? account.name || account.username : undefined;
+  const handleSignOut = auth ? () => auth.session.signOut() : undefined;
   const { view, searchInput, setSearch, setView } = useListViewState();
   const { data, loading, error, retry, refresh } = useTodoList(view);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -87,7 +92,12 @@ export default function TodoListPage() {
 
   return (
     <>
-      <AppHeader theme={theme} onToggleTheme={toggleTheme} />
+      <AppHeader
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        accountName={accountName}
+        onSignOut={handleSignOut}
+      />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="m-0 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">

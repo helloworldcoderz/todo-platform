@@ -1,12 +1,20 @@
 # Feature Specification: Sign-in for the Todo Web Application
 
-**Feature Branch**: Not created (drafted while checkout is `004-todo-api-auth`)
+**Feature Branch**: `005-todo-ui-sign-in`
 
 **Created**: 2026-12-19
 
 **Status**: Draft
 
 **Input**: User description: "Sign-in for the todo web application (Spec 005)."
+
+## Clarifications
+
+### Session 2026-12-19
+
+- Q: After returning from sign-in, what happens if a todo request is still rejected as unauthorized? → A: No further automatic redirect; the app shows the "Sign in again" error screen. At most one automatic sign-in redirect is made per recovery.
+- Q: Does Sign out also sign the user out of Microsoft? → A: No. Sign out ends only the application's own session, so choosing Sign in again may complete without asking for a password.
+- Q: Is the sign-in session shared across browser tabs? → A: No. Each browser tab keeps its own sign-in session, so a new tab may need to sign in again.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -68,14 +76,20 @@ Verify the expected recovery for each and confirm no tokens are shown to the use
 3. **Given** sign-in fails or is cancelled during recovery, **When** the attempt ends, **Then**
    the application stops automatic redirects and shows a clear error with a "Sign in again"
    button.
-4. **Given** the API reports that the signed-in user lacks permission, **When** the response
+4. **Given** the user has just returned from a sign-in redirect made to recover access,
+   **When** a todo request is still rejected as unauthorized, **Then** the application makes
+   no further automatic redirect and shows the "Sign in again" error screen.
+5. **Given** the API reports that the signed-in user lacks permission, **When** the response
    is shown, **Then** the user sees "You don't have access to this application" and the
    application does not retry or redirect.
-5. **Given** the API is unreachable or returns a server error, **When** the user retries using
+6. **Given** the API is unreachable or returns a server error, **When** the user retries using
    the existing error flow, **Then** the application keeps the user signed in and does not
    start a sign-in redirect.
-6. **Given** a browser session has ended, **When** the user next visits the application,
+7. **Given** a browser session has ended, **When** the user next visits the application,
    **Then** the application requires sign-in again before any todo data is requested or shown.
+8. **Given** a user is signed in in one browser tab, **When** they open the application in a
+   new tab, **Then** that tab checks its own sign-in session and may send the user through
+   sign-in before any todo data is requested or shown.
 
 ---
 
@@ -99,7 +113,8 @@ until the user chooses to sign in again.
    clears todo data from the screen and its active session, and shows a signed-out screen
    with a Sign in button without immediately redirecting to Microsoft.
 3. **Given** a user is signed out after choosing Sign out, **When** they choose Sign in,
-   **Then** the application begins Microsoft sign-in.
+   **Then** the application begins Microsoft sign-in; because Sign out does not end the
+   Microsoft session, sign-in may complete without asking for a password.
 
 ---
 
@@ -111,14 +126,21 @@ until the user chooses to sign in again.
   organization's directory; no todo data may be requested or shown.
 - A user is signed out while todos are visible; all todo data must be cleared from the
   application view and active session.
-- A repeated unauthorized response occurs after returning from sign-in; the application
-  must not enter an endless redirect loop.
+- A todo request is still rejected as unauthorized after returning from a recovery sign-in;
+  the application must make no further automatic redirect and must show the "Sign in again"
+  error screen (at most one automatic sign-in redirect per recovery).
 - The API returns permission denied while the user is otherwise signed in; the application
   must show the access message without retrying or redirecting.
 - A network failure or server error occurs during a todo operation; the existing retry
   message remains available and the user stays signed in.
 - The user closes the browser and later returns; the previous application sign-in session
   must not remain active.
+- The user opens the application in a new browser tab; that tab has its own sign-in session
+  and may require sign-in again.
+- The user signs out and then chooses Sign in; the Microsoft session is still active, so
+  sign-in may complete without a password prompt.
+- The user reloads the page after signing out; the application stays on the signed-out
+  screen and does not redirect until the user chooses Sign in.
 - Search, status filter, sort, or page state is present in the address during sign-in or
   recovery; that state must be restored after successful sign-in.
 
@@ -144,7 +166,10 @@ until the user chooses to sign in again.
   timeout beyond Microsoft's session limits.
 - **FR-008**: If renewal requires user interaction or the API rejects a request as
   unauthorized, the application MUST send the user through sign-in and return them to the
-  same view. Preserving unsaved dialog input is not required.
+  same view. At most one automatic sign-in redirect MUST be made per recovery: if a todo
+  request is still rejected as unauthorized after returning from that sign-in, the
+  application MUST NOT redirect again and MUST show the "Sign in again" error screen
+  (FR-009). Preserving unsaved dialog input is not required.
 - **FR-009**: If sign-in fails or is cancelled, the application MUST stop automatic
   redirects and show a clear error screen with a "Sign in again" button.
 - **FR-010**: If the API reports that the signed-in user lacks permission, the application
@@ -153,16 +178,19 @@ until the user chooses to sign in again.
   message and retry behavior MUST remain available, and the user MUST stay signed in.
 - **FR-012**: When signed in, the header MUST show the user's name and a Sign out button next
   to the existing theme toggle.
-- **FR-013**: Signing out MUST end the application session, clear all todo data from the
-  screen and active session, and show a signed-out screen with a Sign in button. It MUST NOT
-  immediately redirect the user to Microsoft.
+- **FR-013**: Signing out MUST end the application's own session, clear all todo data from
+  the screen and active session, and show a signed-out screen with a Sign in button. It MUST
+  NOT redirect the user to Microsoft automatically, including when the page is reloaded after
+  signing out. Signing out MUST NOT end the user's
+  Microsoft session, so a later Sign in may complete without a password prompt.
 - **FR-014**: The organization's directory, application identifier, and API permission
   details MUST be supplied at application startup as non-secret configuration and MUST NOT
   be built into the application. Missing or invalid configuration MUST produce a clear
   configuration error and MUST prevent todo data from being shown or requested.
 - **FR-015**: Authentication tokens MUST NOT be stored in persistent local storage.
-  Authentication state MUST end when the browser session ends; local storage MUST remain
-  limited to UI preferences such as the theme.
+  Authentication state MUST end when the browser session ends and MUST be kept separately
+  per browser tab, so a new tab may require sign-in again; local storage MUST remain limited
+  to UI preferences such as the theme.
 - **FR-016**: Existing todo behavior MUST remain available to signed-in users: list, search,
   filter, sort, paging, create, edit, status change, and delete. Light and dark themes and
   keeping the current view in the address MUST remain unchanged.
@@ -179,6 +207,9 @@ until the user chooses to sign in again.
 ## Out of Scope
 
 - Roles and groups.
+- Signing the user out of Microsoft (single sign-out); Sign out ends only the application's
+  session.
+- Sharing one sign-in session across browser tabs.
 - Inactivity timeouts beyond Microsoft's session limits.
 - User profile pages, account switching, and sign-up.
 - Changes to the todo API or its contract.
@@ -197,9 +228,10 @@ until the user chooses to sign in again.
 - **SC-003**: Every tested todo operation made while signed in carries authorization for the
   current account, and users never need to view or enter a token.
 - **SC-004**: Sign-in cancellation/failure, permission denial, and API/server errors each
-  produce their specified distinct outcome without an automatic redirect loop.
+  produce their specified distinct outcome without an automatic redirect loop; no recovery
+  makes more than one automatic sign-in redirect.
 - **SC-005**: After sign-out, todo data disappears and the user remains on the signed-out
-  screen until choosing Sign in.
+  screen until choosing Sign in, including after a page reload.
 
 ## Assumptions
 

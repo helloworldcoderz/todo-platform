@@ -15,6 +15,10 @@ export default defineConfig({
         "src/features/todos/**/*.js",
         "src/features/todos/**/*.jsx",
         "src/App.jsx",
+        "src/bootstrap.jsx",
+        "src/config/**/*.js",
+        "src/features/auth/**/*.js",
+        "src/features/auth/**/*.jsx",
       ],
       exclude: ["src/generated/**", "dist/**"],
       thresholds: {
