@@ -36,5 +36,5 @@ export function useTodoList(view) {
 
   const retry = useCallback(() => load(), [load]);
 
-  return { data, loading, error, retry };
+  return { data, loading, error, retry, refresh: retry };
 }

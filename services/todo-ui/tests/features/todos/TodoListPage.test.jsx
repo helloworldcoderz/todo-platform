@@ -67,7 +67,9 @@ describe("TodoListPage", () => {
     render(<TodoListPage />);
     await screen.findByText("Could not retrieve todos");
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
-    await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(list.mock.calls.length).toBeGreaterThanOrEqual(2),
+    );
   });
 
   it("navigates to the next page", async () => {

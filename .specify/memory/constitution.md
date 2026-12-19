@@ -1,12 +1,16 @@
 <!--
 Sync Impact Report:
-- Version change: 1.0.1 → 1.1.0
+- Version change: 1.1.0 → 2.0.0
 - Modified principles:
-  - I. Independent, Data-Owned Microservices: scope expanded to todo-api and todo-ui;
-    UI data access is restricted to the API.
-- Added principles: VI. Contract-Consumer UI.
-- Added sections: UI toolchain under Technology and Architecture Constraints; UI testing and
-  packaging under Quality and Delivery.
+  - I. Independent, Data-Owned Microservices: Microsoft Entra ID replaces the planned
+    custom identity service as the identity provider.
+  - II. Contract-First API Development: bearer authentication and todo-operation 401/403
+    responses are required in the OpenAPI contract.
+  - V. Identity Boundary and Operational Transparency: replaces the development user and
+    planned custom identity service with mandatory Microsoft Entra ID token validation.
+  - VI. Contract-Consumer UI: adds MSAL sign-in, token handling, and signed-in user controls;
+    public deployment remains out of scope.
+- Added sections: none.
 - Removed sections: none.
 - Follow-up TODOs: none.
 -->
@@ -18,9 +22,10 @@ Sync Impact Report:
 The Todo Platform MUST use independently deployable services. Each data-owning service MUST
 own its data store. Services MUST communicate only through HTTP APIs and MUST NOT share
 databases, schemas, or persistence access. The in-scope services are `services/todo-api/`
-and `services/todo-ui/`; auth-service remains a separate future service. todo-api MUST own
-its PostgreSQL database. todo-ui MUST obtain business data only through todo-api's HTTP API
-and MUST NOT access its database or persistence directly.
+and `services/todo-ui/`. Microsoft Entra ID MUST be the identity provider; a custom
+identity service is not part of the planned architecture. todo-api MUST own its PostgreSQL
+database. todo-ui MUST obtain business data only through todo-api's HTTP API and MUST NOT
+access its database or persistence directly.
 
 ### II. Contract-First API Development
 `contracts/openapi.yaml` is the source of truth for all API changes. API changes MUST begin
@@ -29,6 +34,9 @@ match it. Generated application output MUST match the committed OpenAPI file in 
 URLs MUST use the `/v1` prefix, plural nouns, and standard HTTP status codes. Offset/limit
 pagination is required for list endpoints, with default and maximum limits defined in the spec.
 Errors MUST use RFC 7807 `application/problem+json` responses.
+
+`contracts/openapi.yaml` MUST define a bearer security scheme and document 401 and 403
+responses on every todo operation.
 
 ### III. Quality-Gated Delivery
 Tests MUST cover both behavior and integration. The CI suite MUST enforce at least 70%
@@ -46,11 +54,22 @@ connect directly to the todo-api database.
 
 ### V. Identity Boundary and Operational Transparency
 All user identity MUST enter todo-api through the single `get_current_user` dependency and
-MUST NOT come from route-local or model-local sources. Until auth-service exists,
-`get_current_user` MUST return the fixed development user. Authentication MUST later validate
-JWTs issued by auth-service, and public deployment MUST NOT occur before authentication
-exists. todo-api MUST emit structured JSON logs and expose `/health/live` and `/health/ready`;
-the ready endpoint MUST verify database availability.
+MUST NOT come from route-local or model-local sources. Every todo endpoint MUST use
+`get_current_user` to validate the Microsoft Entra ID access token's signature, issuer,
+audience, and expiry, and require the delegated `access_as_user` scope. todo-api MUST accept
+only version 2.0 access tokens (the `ver` claim MUST equal `2.0`) in accordance with the API
+registration's access-token version. The todo owner MUST be the validated token's unique
+object identifier (`oid` claim).
+
+There MUST be no authentication bypass, debug switch, or fixed development user in any
+environment. Missing, invalid, or expired tokens MUST return 401; valid tokens lacking the
+required scope MUST return 403. Both responses MUST use
+`application/problem+json`. Tokens MUST NOT be logged. Tenant, API audience, and required
+scope MUST come from environment configuration, and todo-api MUST fail fast at startup if
+any are missing.
+
+`/health/live` and `/health/ready` MUST remain unauthenticated; the ready endpoint MUST verify
+database availability. todo-api MUST emit structured JSON logs.
 
 ### VI. Contract-Consumer UI
 todo-ui MUST be a desktop single-page application built with React, JavaScript ES modules,
@@ -62,14 +81,26 @@ The UI MUST call todo-api through a same-origin `/v1` path, using a Vite proxy d
 development and an nginx reverse proxy in the UI container. The API base address MUST NOT be
 hard-coded. todo-api's CORS configuration MUST NOT be changed to accommodate todo-ui.
 todo-api is the only source of business data; persistent browser storage MUST be limited to UI
-preferences, such as the theme. The UI MUST enforce the same input limits as the API for
+preferences, such as the theme, except that MSAL's token cache MAY use session storage.
+Tokens MUST NOT be stored in local storage; local storage MUST remain limited to UI
+preferences such as the theme. The UI MUST enforce the same input limits as the API for
 immediate feedback, while the API remains authoritative.
+
+todo-ui MUST use `@azure/msal-browser` and `@azure/msal-react` with the authorization code
+flow with PKCE and full-page redirect sign-in. Unauthenticated users MUST be redirected to
+sign in before any todo data is requested. The UI MUST acquire an access token for the
+todo-api scope, send it as a Bearer token on every API request, and renew it silently. On an
+interaction-required error or a 401 response, the UI MUST send the user back through sign-in
+and return them to the same view. Tenant ID, client ID, and API scope MUST be supplied to the
+UI container as runtime environment variables; the UI MUST NOT have a client secret. The
+header MUST show the signed-in user's name and a sign-out button. There MUST be no inactivity
+timeout beyond Microsoft's session limits.
 
 The UI MUST provide light and dark themes. On first visit it MUST follow the operating-system
 theme; users MUST be able to switch themes, and their choice MUST be remembered. Mobile
 layouts are not required. The UI MUST use semantic HTML, keyboard-usable controls, labeled
-form fields, and readable contrast in both themes. Authentication remains out of scope until
-auth-service exists, and todo-ui MUST NOT be deployed publicly before then.
+form fields, and readable contrast in both themes. Public deployment remains out of scope
+until a later specification.
 
 ## Technology and Architecture Constraints
 
@@ -94,14 +125,15 @@ contract exactly.
 ## Quality and Delivery
 
 todo-api testing MUST use pytest unit tests and API tests against real PostgreSQL through
-testcontainers. Alembic migrations MUST be testable against an empty database. CI MUST run in
-GitHub Actions and include ruff, strict mypy, pytest with coverage, OpenAPI drift detection,
-and migration tests. todo-api production packaging MUST include a Dockerfile.
+testcontainers. API tests MUST use locally generated signed test tokens so CI requires no
+live Azure environment. Alembic migrations MUST be testable against an empty database. CI
+MUST run in GitHub Actions and include ruff, strict mypy, pytest with coverage, OpenAPI drift
+detection, and migration tests. todo-api production packaging MUST include a Dockerfile.
 
-todo-ui unit and component tests MUST use Vitest and React Testing Library, with at least 70%
-coverage enforced in CI. GitHub Actions MUST run ESLint and Prettier checks, UI tests with
-coverage, the generated-client freshness check, and a production build. End-to-end browser
-tests are not required.
+todo-ui unit and component tests MUST use Vitest and React Testing Library, mock MSAL, and
+enforce at least 70% coverage in CI. GitHub Actions MUST run ESLint and Prettier checks, UI
+tests with coverage, the generated-client freshness check, and a production build.
+End-to-end browser tests are not required.
 
 todo-ui MUST ship as a multi-stage Docker image with a Node build stage and nginx serving the
 static files. Docker Compose MUST run PostgreSQL, todo-api, and todo-ui together for local use
@@ -120,4 +152,4 @@ principle removals or redefinitions, MINOR for a new or materially expanded prin
 section, and PATCH for clarifications or non-semantic refinements. A compliance review MUST
 precede merge and MUST identify intentional exceptions explicitly.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-15
+**Version**: 2.0.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-19

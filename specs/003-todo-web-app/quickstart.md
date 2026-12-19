@@ -21,6 +21,10 @@ corepack yarn test:coverage
 corepack yarn build
 ```
 
+CI runs the same Yarn install, ESLint, Prettier, coverage, generated-client
+freshness, and production-build checks. The generated output in
+`src/generated/` is committed and must remain unchanged after regeneration.
+
 Expected outcomes: dependency installation respects the committed lockfile; client
 generation matches the contract; lint and format checks pass; Vitest reports at least 70%
 coverage; and Vite creates a production build.

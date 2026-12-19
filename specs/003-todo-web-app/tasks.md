@@ -75,13 +75,13 @@ validation, API error retention, successful dialog close, list refresh, and conf
 
 ### Implementation
 
-- [ ] T017 [P] [US2] Implement the reusable accessible create/edit dialog, defaults, field errors, and character counters in `services/todo-ui/src/features/todos/TodoDialog.jsx`; apply the canonical rules in `specs/003-todo-web-app/data-model.md` for `Todo Draft.title`, `Todo Draft.description`, and `Todo Draft.status`
-- [ ] T018 [P] [US2] Implement a React save hook that calls generated create/update operations, exposes pending/problem state, preserves form values on failure, refreshes the list on success, and handles edit 404 responses as unavailable todos in `services/todo-ui/src/features/todos/useSaveTodo.js`; resolve `Todo Draft.title`, `Todo Draft.description`, and `Todo Draft.status` from `specs/003-todo-web-app/data-model.md`
-- [ ] T019 [US2] Connect New todo and row Edit controls to the shared dialog and save hook; close and show `ConfirmationMessage` only after success; keep the dialog and draft open with a form-level problem message on create/edit API errors except edit 404, which closes the dialog, shows a clear "no longer exists" message, and refreshes the list in `services/todo-ui/src/features/todos/TodoListPage.jsx`, `services/todo-ui/src/App.jsx`, and `services/todo-ui/src/features/todos/TodoRow.jsx`
+- [X] T017 [P] [US2] Implement the reusable accessible create/edit dialog, defaults, field errors, and character counters in `services/todo-ui/src/features/todos/TodoDialog.jsx`; apply the canonical rules in `specs/003-todo-web-app/data-model.md` for `Todo Draft.title`, `Todo Draft.description`, and `Todo Draft.status`
+- [X] T018 [P] [US2] Implement a React save hook that calls generated create/update operations, exposes pending/problem state, preserves form values on failure, refreshes the list on success, and handles edit 404 responses as unavailable todos in `services/todo-ui/src/features/todos/useSaveTodo.js`; resolve `Todo Draft.title`, `Todo Draft.description`, and `Todo Draft.status` from `specs/003-todo-web-app/data-model.md`
+- [X] T019 [US2] Connect New todo and row Edit controls to the shared dialog and save hook; close and show `ConfirmationMessage` only after success; keep the dialog and draft open with a form-level problem message on create/edit API errors except edit 404, which closes the dialog, shows a clear "no longer exists" message, and refreshes the list in `services/todo-ui/src/features/todos/TodoListPage.jsx`, `services/todo-ui/src/App.jsx`, and `services/todo-ui/src/features/todos/TodoRow.jsx`
 
 ### Tests
 
-- [ ] T020 [US2] Add tests for create/edit validation, counters, API error retention, edit 404 dialog closure, "no longer exists" message, list refresh, successful save, dialog close, confirmation, labeled fields, and keyboard dialog controls in `services/todo-ui/tests/features/todos/TodoDialog.test.jsx` and `services/todo-ui/tests/features/todos/useSaveTodo.test.js`
+- [X] T020 [US2] Add tests for create/edit validation, counters, API error retention, edit 404 dialog closure, "no longer exists" message, list refresh, successful save, dialog close, confirmation, labeled fields, and keyboard dialog controls in `services/todo-ui/tests/features/todos/TodoDialog.test.jsx` and `services/todo-ui/tests/features/todos/useSaveTodo.test.js`
 
 ## Phase 5: User Story 3 - Change Status and Delete Todos (Priority: P2)
 
@@ -94,13 +94,13 @@ page.
 
 ### Implementation
 
-- [ ] T021 [P] [US3] Implement the quick-status mutation hook using the generated client; show the new status only on success and report unavailable todos for 404 responses in `services/todo-ui/src/features/todos/useChangeTodoStatus.js`; resolve `Todo.id` and `Todo.status` from `specs/003-todo-web-app/data-model.md`
-- [ ] T022 [P] [US3] Implement permanent-delete confirmation and a delete hook using the generated client, including cancel, retryable failures, and unavailable-todo handling in `services/todo-ui/src/features/todos/DeleteConfirmation.jsx` and `services/todo-ui/src/features/todos/useDeleteTodo.js`; resolve `Todo.id` from `specs/003-todo-web-app/data-model.md`
-- [ ] T023 [US3] Wire status and delete actions into the list; refresh after successful or 404 operations and decrement the page before refresh when deleting its sole row on a later page; show success using `ConfirmationMessage` in `services/todo-ui/src/features/todos/TodoListPage.jsx` and `services/todo-ui/src/features/todos/TodoRow.jsx`; resolve `Todo List Response.items`, `total`, and `List View State.page` from `specs/003-todo-web-app/data-model.md`
+- [X] T021 [P] [US3] Implement the quick-status mutation hook using the generated client; show the new status only on success and report unavailable todos for 404 responses in `services/todo-ui/src/features/todos/useChangeTodoStatus.js`; resolve `Todo.id` and `Todo.status` from `specs/003-todo-web-app/data-model.md`
+- [X] T022 [P] [US3] Implement permanent-delete confirmation and a delete hook using the generated client, including cancel, retryable failures, and unavailable-todo handling in `services/todo-ui/src/features/todos/DeleteConfirmation.jsx` and `services/todo-ui/src/features/todos/useDeleteTodo.js`; resolve `Todo.id` from `specs/003-todo-web-app/data-model.md`
+- [X] T023 [US3] Wire status and delete actions into the list; refresh after successful or 404 operations and decrement the page before refresh when deleting its sole row on a later page; show success using `ConfirmationMessage` in `services/todo-ui/src/features/todos/TodoListPage.jsx` and `services/todo-ui/src/features/todos/TodoRow.jsx`; resolve `Todo List Response.items`, `total`, and `List View State.page` from `specs/003-todo-web-app/data-model.md`
 
 ### Tests
 
-- [ ] T024 [US3] Add tests for successful and failed status changes, status retention on failure, delete confirmation/cancel, delete failure and 404 refresh, success feedback, and previous-page behavior in `services/todo-ui/tests/features/todos/useChangeTodoStatus.test.js`, `services/todo-ui/tests/features/todos/useDeleteTodo.test.js`, and `services/todo-ui/tests/features/todos/TodoRowActions.test.jsx`
+- [X] T024 [US3] Add tests for successful and failed status changes, status retention on failure, delete confirmation/cancel, delete failure and 404 refresh, success feedback, and previous-page behavior in `services/todo-ui/tests/features/todos/useChangeTodoStatus.test.js`, `services/todo-ui/tests/features/todos/useDeleteTodo.test.js`, and `services/todo-ui/tests/features/todos/TodoRowActions.test.jsx`
 
 ## Phase 6: User Story 4 - Choose an Appearance (Priority: P2)
 
@@ -113,21 +113,22 @@ keyboard-usable and readable.
 
 ### Implementation
 
-- [ ] T025 [P] [US4] Implement a theme hook that follows `prefers-color-scheme` while `todo-ui-theme` is absent, and stores explicit `light` or `dark` values under the `todo-ui-theme` browser-storage key in `services/todo-ui/src/features/theme/useTheme.js`; resolve `Theme Preference.explicit theme` from `specs/003-todo-web-app/data-model.md`
-- [ ] T026 [P] [US4] Implement the accessible theme toggle and light/dark contrast tokens, configure Tailwind dark variants to follow a `dark` class on the document root, and toggle that root class from the app header in `services/todo-ui/src/components/ThemeToggle.jsx`, `services/todo-ui/src/styles/theme.css`, and `services/todo-ui/src/components/AppHeader.jsx`; keep persisted data limited to `Theme Preference.explicit theme` in `specs/003-todo-web-app/data-model.md`
+- [X] T025 [P] [US4] Implement a theme hook that follows `prefers-color-scheme` while `todo-ui-theme` is absent, and stores explicit `light` or `dark` values under the `todo-ui-theme` browser-storage key in `services/todo-ui/src/features/theme/useTheme.js`; resolve `Theme Preference.explicit theme` from `specs/003-todo-web-app/data-model.md`
+- [X] T026 [P] [US4] Implement the accessible theme toggle and light/dark contrast tokens, configure Tailwind dark variants to follow a `dark` class on the document root, and toggle that root class from the app header in `services/todo-ui/src/components/ThemeToggle.jsx`, `services/todo-ui/src/styles/theme.css`, and `services/todo-ui/src/components/AppHeader.jsx`; keep persisted data limited to `Theme Preference.explicit theme` in `specs/003-todo-web-app/data-model.md`
 
 ### Tests
 
-- [ ] T027 [US4] Add tests for operating-system defaults with absent `todo-ui-theme`, remembered explicit `light` and `dark` values stored under `todo-ui-theme`, keyboard toggle behavior, accessible toggle naming, and readable light/dark text-background token pairs in `services/todo-ui/tests/features/theme/useTheme.test.js` and `services/todo-ui/tests/features/theme/ThemeToggle.test.jsx`
+- [X] T027 [US4] Add tests for operating-system defaults with absent `todo-ui-theme`, remembered explicit `light` and `dark` values stored under `todo-ui-theme`, keyboard toggle behavior, accessible toggle naming, and readable light/dark text-background token pairs in `services/todo-ui/tests/features/theme/useTheme.test.js` and `services/todo-ui/tests/features/theme/ThemeToggle.test.jsx`
 
 ## Phase 7: Polish and Cross-Cutting Delivery
 
 **Purpose**: Enforce UI quality gates in CI, align documentation, and validate the local
 container stack.
 
-- [ ] T028 Extend `.github/workflows/ci.yaml` with the UI Node/Corepack/Yarn install, ESLint, Prettier, Vitest coverage, `yarn generate:client` plus generated-output drift check, and production build while preserving existing API checks
-- [ ] T029 Update `specs/003-todo-web-app/quickstart.md` to use `yarn generate:client`, document the generated-output freshness check, and describe Compose migration and health dependencies
-- [ ] T030 Run UI lint, format, coverage, client generation/drift, and build checks; run `docker compose config` and the Compose/nginx smoke test, correcting failures in `compose.yaml`, `services/todo-api/Dockerfile`, `services/todo-ui/Dockerfile`, and `services/todo-ui/nginx/default.conf`
+- [X] T028 Extend `.github/workflows/ci.yaml` with the UI Node/Corepack/Yarn install, ESLint, Prettier, Vitest coverage, `yarn generate:client` plus generated-output drift check, and production build while preserving existing API checks
+- [X] T029 Update `specs/003-todo-web-app/quickstart.md` to use `yarn generate:client`, document the generated-output freshness check, and describe Compose migration and health dependencies
+- [X] T030 Run UI lint, format, coverage, client generation/drift, and build checks; run `docker compose config` and the Compose/nginx smoke test, correcting failures in `compose.yaml`, `services/todo-api/Dockerfile`, `services/todo-ui/Dockerfile`, and `services/todo-ui/nginx/default.conf`
+- [X] T031 Visual styling pass for todo-ui using Tailwind utility classes
 
 ## Dependencies and Execution Order
 
@@ -145,7 +146,8 @@ container stack.
   shared page integration. User Story 4 depends on the shared header and can proceed in
   parallel with the dialog and row-action work after User Story 1.
 - **Polish (Phase 7)**: T028 and T029 can proceed in parallel after feature implementation;
-  T030 depends on both and all desired stories.
+  T030 depends on both and all desired stories. T031 follows the user story implementation
+  and styles the existing UI without changing its behavior.
 
 ### User Story Dependencies
 

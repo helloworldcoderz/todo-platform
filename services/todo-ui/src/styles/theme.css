@@ -1,0 +1,15 @@
+:root {
+  color-scheme: light;
+  --todo-bg: #f8fafc;
+  --todo-text: #172033;
+  --todo-border: #cbd5e1;
+  --todo-surface: #ffffff;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --todo-bg: #0f172a;
+  --todo-text: #f8fafc;
+  --todo-border: #475569;
+  --todo-surface: #1e293b;
+}

@@ -36,3 +36,34 @@ jobs:
         run: uv run --project services/todo-api pytest services/todo-api/tests/test_openapi_drift.py --no-cov
       - name: Empty database migrations
         run: uv run --project services/todo-api pytest services/todo-api/tests/test_migrations.py --no-cov
+
+  todo-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: ""
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Install UI dependencies
+        working-directory: services/todo-ui
+        run: corepack yarn install --immutable
+      - name: ESLint
+        working-directory: services/todo-ui
+        run: corepack yarn lint
+      - name: Prettier
+        working-directory: services/todo-ui
+        run: corepack yarn format:check
+      - name: Vitest coverage
+        working-directory: services/todo-ui
+        run: corepack yarn test:coverage
+      - name: Generated client
+        working-directory: services/todo-ui
+        run: corepack yarn generate:client
+      - name: Generated client drift
+        run: git diff --exit-code -- services/todo-ui/src/generated/
+      - name: Production build
+        working-directory: services/todo-ui
+        run: corepack yarn build
