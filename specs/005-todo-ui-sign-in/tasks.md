@@ -120,6 +120,7 @@ description: "Task list for Sign-in for the Todo Web Application"
 - [X] T037 [US2] Extend `services/todo-ui/src/features/auth/authSession.js` with `handleUnauthorized()`, `handleForbidden()`, `markRequestSucceeded()`, and interaction-required handling inside `getAccessToken()` implementing the `signedIn` rows of data-model.md §Transitions, using data-model.md `SignedInSession.returnedFromSignIn` and `SignedInSession.redirectInFlight` (pending promise shared by concurrent callers; never-settling promise while redirecting) (research R8, R9) (depends on T024)
 - [X] T038 [US2] Extend `AuthenticatedApiClient.callApi` in `services/todo-ui/src/lib/apiClient.js`: on error read `error.status` (superagent) — 401 → `return session.handleUnauthorized()`; 403 → `session.handleForbidden()` then rethrow; anything else rethrow unchanged; on success call `session.markRequestSucceeded()` (contracts/auth-ui-behavior.md §Response and error → outcome) (depends on T026, T037)
 - [X] T039 [US2] Update `SignInFailedScreen` in `services/todo-ui/src/features/auth/AuthScreens.jsx` with the `recoveryFailed` wording "Your session could not be renewed." (depends on T025)
+- [X] T052 [US2] Report sign-in errors per spec FR-009 and contracts/auth-ui-behavior.md §Sign-in error reporting: in `services/todo-ui/src/features/auth/authSession.js` add `errorCodeFor(error)` and set data-model.md `SignedInSession.errorCode` (with `signInFailed` only; cleared when a redirect starts) from redirect errors and failed `loginRedirect` calls, and write one `console.warn("todo-ui sign-in failed: <code>", <error message>)` that never includes a token; pass `errorCode` through `services/todo-ui/src/features/auth/AuthGate.jsx` to `SignInFailedScreen` in `services/todo-ui/src/features/auth/AuthScreens.jsx`, which shows "Error code: `<code>`" when present; cover it in `services/todo-ui/tests/features/auth/authSession.test.js` (code in the snapshot, console message, `unknown_error` fallback) and `services/todo-ui/tests/features/auth/AuthGate.test.jsx` (code shown on screen) (depends on T037, T039)
 
 **Checkpoint**: US1 + US2 work; no redirect loop is possible; 403 and network/server outcomes are distinct
 
@@ -154,7 +155,7 @@ description: "Task list for Sign-in for the Todo Web Application"
 - [X] T048 [P] Add a test in `services/todo-ui/tests/features/auth/storagePolicy.test.js` that scans `src/**/*.{js,jsx}` (excluding `src/generated/`) and fails if the storage APIs are used: any `localStorage.` / `window.localStorage` access outside `src/features/theme/useTheme.js`, or any `sessionStorage.` / `window.sessionStorage` access anywhere. The string value `"sessionStorage"` used as an MSAL option in `src/features/auth/msalConfig.js` is not storage access and MUST NOT trip the check (FR-015 guard)
 - [X] T049 Run `git grep -nE "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" -- ':!*.lock' ':!services/todo-ui/src/generated'` from repo root and confirm only placeholder GUIDs appear; confirm `.env` is untracked
 - [X] T050 Run full UI gates in `services/todo-ui/` (`lint`, `format:check`, `test:coverage` ≥70%, `generate:client` + `git diff --exit-code -- src/generated/`, `build`) and `docker compose up --build -d` + `./scripts/compose-nginx-smoke.ps1` from repo root; fix any failure
-- [ ] T051 Walk through every manual row of `specs/005-todo-ui-sign-in/quickstart.md` §4 against the real registration (browser close, new tab, reload after Sign out stays on the signed-out screen, Sign in after Sign out without password, cancel on Microsoft page, wrong audience → single redirect then error, `docker compose stop todo-api` → Retry flow, existing todo features and theme) and append pass/fail to the quickstart "Verification log"
+- [X] T051 Walk through every manual row of `specs/005-todo-ui-sign-in/quickstart.md` §4 against the real registration (browser close, new tab, reload after Sign out stays on the signed-out screen, Sign in after Sign out without password, cancel on Microsoft page, wrong audience → single redirect then error, `docker compose stop todo-api` → Retry flow, existing todo features and theme) and append pass/fail to the quickstart "Verification log"
 
 ---
 
@@ -171,11 +172,11 @@ description: "Task list for Sign-in for the Todo Web Application"
 
 ### Within-file sequencing (not parallel)
 
-- `src/features/auth/authSession.js`: T016 → T024 → T037 → T043
+- `src/features/auth/authSession.js`: T016 → T024 → T037 → T052 → T043
 - `src/lib/apiClient.js`: T026 → T038
-- `src/features/auth/AuthScreens.jsx`: T025 → T039 → T044
-- `tests/features/auth/authSession.test.js`: T019 → T033 → T041
-- `tests/features/auth/AuthGate.test.jsx`: T021 → T035 → T042
+- `src/features/auth/AuthScreens.jsx`: T025 → T039 → T052 → T044
+- `tests/features/auth/authSession.test.js`: T019 → T033 → T052 → T041
+- `tests/features/auth/AuthGate.test.jsx`: T021 → T035 → T052 → T042
 - `tests/lib/apiClient.test.js`: T020 → T034
 
 ---
@@ -202,7 +203,7 @@ Impl:   T023 returnAddress.js · T025 AuthScreens.jsx   (then T024 → T026 → 
 
 ```text
 Tests:  T033 authSession.test.js · T034 apiClient.test.js · T035 AuthGate.test.jsx · T036 TodoListPage.test.jsx
-Impl:   T037 → T038 ; T039 in parallel with T037
+Impl:   T037 → T038 ; T039 in parallel with T037 ; then T052
 ```
 
 ### User Story 3

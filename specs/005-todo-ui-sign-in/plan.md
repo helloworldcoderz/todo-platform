@@ -229,6 +229,10 @@ mocking.
    clears MSAL's cache for this tab without going to Microsoft. The status becomes
    `signedOut`, which unmounts the todo page and releases its data. The address gets
    `signedOut=1`, so a reload stays on the signed-out screen; Sign in removes it.
+6. **Sign-in error reporting** (FR-009): when sign-in returns an error, the coordinator stores
+   the MSAL error code (`SignedInSession.errorCode`) for the Sign-in failed screen and writes
+   `todo-ui sign-in failed: <code>` plus the error message to the console. Tokens are never
+   shown or logged. See contracts/auth-ui-behavior.md §Sign-in error reporting.
 
 ## Phase 0 / Phase 1 Outputs
 

@@ -15,6 +15,8 @@
 - Q: After returning from sign-in, what happens if a todo request is still rejected as unauthorized? → A: No further automatic redirect; the app shows the "Sign in again" error screen. At most one automatic sign-in redirect is made per recovery.
 - Q: Does Sign out also sign the user out of Microsoft? → A: No. Sign out ends only the application's own session, so choosing Sign in again may complete without asking for a password.
 - Q: Is the sign-in session shared across browser tabs? → A: No. Each browser tab keeps its own sign-in session, so a new tab may need to sign in again.
+- Q: Does the "Sign-in failed" screen show why sign-in failed? → A: Yes. It shows the error code returned by sign-in (for example `invalid_resource`), so the cause can be diagnosed without developer tools.
+- Q: Should the app also write the sign-in error code and Microsoft's error message to the browser console when sign-in fails? → A: Yes. It logs the error code and Microsoft's error message (for example the AADSTS text) to the browser console, never tokens.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -153,7 +155,8 @@ until the user chooses to sign in again.
 - **FR-002**: While checking or completing sign-in, the application MUST show a clear loading
   state instead of the todo list or a temporary empty list.
 - **FR-003**: A visitor who is not signed in MUST be sent to Microsoft sign-in before any
-  todo data is requested.
+  todo data is requested, except on the signed-out screen after an explicit sign-out
+  (FR-013), where sign-in starts when the user chooses Sign in.
 - **FR-004**: The application MUST allow sign-in only for accounts in the configured
   organization's directory.
 - **FR-005**: After successful sign-in, the application MUST return the user to the same
@@ -171,7 +174,10 @@ until the user chooses to sign in again.
   application MUST NOT redirect again and MUST show the "Sign in again" error screen
   (FR-009). Preserving unsaved dialog input is not required.
 - **FR-009**: If sign-in fails or is cancelled, the application MUST stop automatic
-  redirects and show a clear error screen with a "Sign in again" button.
+  redirects and show a clear error screen with a "Sign in again" button. The screen MUST
+  show the error code returned by sign-in when one is available (or `unknown_error`), and
+  MUST NOT show tokens or other credentials. The application MUST also write the error code
+  and the sign-in service's error message to the browser console; it MUST NOT log tokens.
 - **FR-010**: If the API reports that the signed-in user lacks permission, the application
   MUST show "You don't have access to this application" and MUST NOT retry or redirect.
 - **FR-011**: If the API is unreachable or returns a server error, the existing error

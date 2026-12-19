@@ -38,10 +38,11 @@ Derived MSAL options:
 | `status` | enum (see below) | Which screen `AuthGate` renders |
 | `account` | MSAL `AccountInfo` or null | Active account. The header shows `account.name`, falling back to `account.username` |
 | `failureReason` | `"cancelled"` / `"failed"` / `"recoveryFailed"` / null | Wording on the sign-in-failed screen |
+| `errorCode` | string or null | Set only together with `signInFailed` from a sign-in error: the MSAL/Entra error code (for example `invalid_resource`), or `unknown_error` when the error has none. Null otherwise; cleared when a redirect starts. Never contains a token. Shown on the sign-in-failed screen and logged to the console with the error message (FR-009) |
 | `returnedFromSignIn` | boolean | True after this page load came back from Microsoft. Cleared by the first successful protected request |
 | `redirectInFlight` | boolean | True once a `loginRedirect` has started. Later recovery requests join the same pending promise |
 
-Only `status`, `account`, and `failureReason` are exposed to React, through
+Only `status`, `account`, `failureReason`, and `errorCode` are exposed to React, through
 `useSyncExternalStore`. Nothing is written to browser storage by the app.
 
 ### Status values

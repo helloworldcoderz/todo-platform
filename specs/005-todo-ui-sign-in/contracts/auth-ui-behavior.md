@@ -20,7 +20,7 @@ operations already declare `BearerAuth` with 401 and 403 problem responses.
 |---|---|---|---|---|
 | No account on page load, `signedOut=1` marker present | — | Signed-out screen with **Sign in** | No | US3 scenario 2, FR-013 |
 | No account on page load, no redirect error | No marker | Loading screen, then `loginRedirect` (state.reason=`initial`) | Yes (1) | US1 scenarios 1–2, FR-001–003 |
-| Redirect returns an error | User cancelled, or any other failure | "Sign-in failed" or "Sign-in was cancelled", with a **Sign in again** button | No | US2 scenario 3, FR-009 |
+| Redirect returns an error | User cancelled, or any other failure | "Sign-in failed" or "Sign-in was cancelled", the error code, and a **Sign in again** button; the console gets `todo-ui sign-in failed: <code>` plus the error message | No | US2 scenario 3, FR-009 |
 | Account tenant ≠ configured tenant | — | "You don't have access to this application" | No | US1 scenario 4, FR-004 |
 | `acquireTokenSilent` throws `InteractionRequiredAuthError` | Not returned from sign-in this page load | Recovery `loginRedirect` (state.reason=`recovery`, keeps the address) | Yes (1) | US2 scenario 2, FR-008 |
 | API **401** | Not returned from sign-in this page load | Same as the row above | Yes (1) | US2 scenario 2, FR-008 |
@@ -41,7 +41,7 @@ again limited to one automatic redirect.
 | Loading | `role="status"` | "Checking sign-in…" or "Redirecting to sign-in…" | — |
 | Configuration error | `role="alert"` | "Sign-in is not configured" plus the affected variable names | — |
 | Signed out | `main` | "You are signed out." | **Sign in** button → `loginRedirect` (reason=`user`) |
-| Sign-in failed | `role="alert"` | "Sign-in was cancelled." / "Sign-in failed." / "Your session could not be renewed." | **Sign in again** button → `loginRedirect` (reason=`user`) |
+| Sign-in failed | `role="alert"` | "Sign-in was cancelled." / "Sign-in failed." / "Your session could not be renewed.", plus "Error code: `<code>`" when the failure came from a sign-in error | **Sign in again** button → `loginRedirect` (reason=`user`) |
 | Access denied | `role="alert"` | "You don't have access to this application" | — (no retry) |
 | Signed in | existing todo page | Header: app title · the user's name · **Sign out** · theme toggle | Existing todo actions |
 
@@ -56,6 +56,17 @@ keyboard. Both themes keep readable contrast.
 - After returning, a `returnTo` that starts with a single `/` is restored with
   `history.replaceState` before rendering. Anything else falls back to `/`.
 - Unsaved dialog input is not preserved.
+
+## Sign-in error reporting (FR-009)
+
+- When sign-in returns an error (at start-up or when a redirect cannot start), the
+  Sign-in failed screen shows "Error code: `<code>`" (data-model.md
+  `SignedInSession.errorCode`; `unknown_error` when the error has no code).
+- The same failure writes one console warning: `todo-ui sign-in failed: <code>` followed by
+  the error message from MSAL/Entra (for example the AADSTS text).
+- Neither the screen nor the console ever includes a token.
+- `recoveryFailed` (a 401 right after returning from sign-in) is not a sign-in error, so it
+  shows no error code.
 
 ## Sign out
 

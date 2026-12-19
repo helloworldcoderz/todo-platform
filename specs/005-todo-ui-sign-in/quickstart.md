@@ -114,4 +114,20 @@ Do this as soon as US1 builds, before US2 and US3 work continues.
 - 2026-12-19, T032 (real Entra registration, Docker Compose at `http://localhost:8080`): **PASS**. Sign-in through
   Microsoft completed, the user returned to the app, and `GET /v1/todos` returned 200 through nginx, so the API
   accepted the token after checking issuer, audience, `ver` 2.0 and the `access_as_user` scope. The API logs contain
-  no tokens. Still to confirm by hand in T051: Local Storage holds only `todo-ui-theme`.
+  no tokens. Local Storage was confirmed in T051 (check A).
+- 2026-12-19, T051 (manual walk-through of §4 against the real registration, Docker Compose at
+  `http://localhost:8080`): **PASS**, as reported by the tester. All checks passed:
+  - A: Local Storage holds only `todo-ui-theme`; MSAL entries are in Session Storage only.
+  - B: create, edit, status change, delete, search, filter, sort, paging and the theme toggle work as before.
+  - C: with `todo-api` stopped, "Could not retrieve todos" with Retry and the user stays signed in; after
+    `docker compose start todo-api`, Retry loads the list (US2-6).
+  - D: Sign out clears the todos and shows the signed-out screen with `signedOut=1`; F5 stays on it with no
+    redirect (US3-2, SC-005).
+  - E: Sign in after Sign out completes without a password and returns to the same view (US3-3).
+  - F: a new tab goes through Microsoft sign-in on its own (US2-8). Because Sign out is local only (FR-013),
+    Microsoft signs the user straight back in without a password; this is the specified behaviour.
+  - G: after quitting and reopening the browser, sign-in is required again (US2-7).
+  - H: cancelling on the Microsoft page shows the cancelled/failed screen with Sign in again, or stays on
+    Microsoft's page; no redirect loop (US1-4).
+  - I: wrong API audience gives one redirect, then "Your session could not be renewed" with no second
+    redirect (US2-4); `TODO_API_AUDIENCE` was restored afterwards.
